@@ -1,0 +1,106 @@
+# QueueLess AI — Rathinam Technical Campus Café
+
+A mobile-first, bilingual (**Tamil + English**) campus café ordering, kitchen queue, and AI demand forecasting system built with **Next.js (App Router) + TypeScript + Tailwind CSS + Supabase (Postgres, Auth, Realtime, RLS) + Razorpay (Test Mode) + Open-Meteo Weather**.
+
+---
+
+## Key Features
+
+- **Role-Based Access + Supabase RLS**: `customer`, `counter`, `cook`, `service`, `owner`.
+  - Customers sign in with Roll Number (validated format like `RTC2026BCY077`) + Email OTP sent to any email address (one account per roll number).
+  - Staff sign in with unique **4-digit PINs** (bcrypt-hashed, no shared passwords), with **30-minute idle auto-logout**, owner **"Log Out All Devices"**, and an append-only `audit_log`.
+- **Two Customer Modes**:
+  - **Normal Mode (default, anywhere)**: Browse photo menu, live `OPEN/CLOSED` status, live Rush Meter (`LOW` / `MEDIUM` / `HIGH` / `VERY HIGH` + `~N min wait`), order history, favourites, private expenses + 80% monthly budget alert. **No cart or order button.**
+  - **Order Mode (only at café)**: Unlocked by scanning the rotating café QR or entering the counter's live 6-digit backup code. Creates a **10-minute, single-order session** (timer pauses during payment) and revokes immediately after payment.
+- **Rotating QR Proof-of-Presence**:
+  - `/qr-display` requires staff/owner login and rotates a 32+ char server-HMAC QR every **60 seconds** (server accepts current + previous window = 60s grace; secret never reaches the browser).
+  - Optional browser geolocation within **60 m** of the café (configurable; if location is denied, QR check still applies; re-checked at payment).
+  - Rate limit: **max 5 unlock attempts / account / minute**.
+- **Payments, Kitchen & Handover**:
+  - **Online (UPI via Razorpay Test Mode)**: Idempotent pre-created order ID, locked prices, 10-min stock reservation, server HMAC signature/webhook verification. Delayed bank confirmations show `Payment pending` (never `Failed`).
+  - **Cash (`/counter`)**: Counter collects cash first, taps Accept, issues token (`11-Dec #27`) + one-time 4-digit pickup code.
+  - **Kitchen (`/kitchen`)**: Only **PAID** orders appear, oldest first, grouped by item, with an **EXPRESS lane** for ready-made items (tea, puff, samosa) and red overdue alerts (> 1.5× estimate). Works **offline** with local queue sync.
+  - **Service (`/service`) & TV Board (`/board`)**: Pickup verification requires the buyer's one-time 4-digit code. TV board shows big Preparing/Ready tokens with voice call-out (`"Token 27 ready"`).
+- **AI Forecasting (`/owner` → AI Insights)**:
+  - Wait-time prediction calibrated by recent actual prep times.
+  - Rush forecast from `data/bell_timetable.csv`, `data/college_calendar.csv`, `data/expected_rush.csv`, 14-day order history (labeled **Simulated data**), and live **Open-Meteo** weather for Coimbatore (rain boosts tea & snacks demand).
+  - Batch prep suggestions (e.g. `"Prepare 120 Masala Tea, 70 Samosa before 10:20"`), personal `"Your usual?"` combo, slot overload limits, and learned no-show/uncollected rates.
+
+---
+
+## Run Locally
+
+### 1. Install dependencies
+```bash
+npm install
+```
+
+### 2. Configure environment variables (Optional for Demo Mode)
+Copy `.env.local.example` to `.env.local`:
+```bash
+cp .env.local.example .env.local
+```
+- **Built-in Demo Mode**: If `NEXT_PUBLIC_SUPABASE_URL` is not configured, the app automatically runs in **Demo Mode** with all 15 menu items, CSV timetable/calendar/rush data, 2 weeks of simulated orders, and instant role switching.
+- **Full Supabase Mode**:
+  1. Create a Supabase project and run the SQL migrations in order:
+     - `supabase/migrations/001_initial_schema.sql`
+     - `supabase/migrations/002_rls_policies.sql`
+  2. Fill in `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `QR_HMAC_SECRET`, `SESSION_SIGNING_SECRET`, and Razorpay Test keys in `.env.local`.
+  3. Seed the database (15 menu items, CSV tables, demo accounts, 2-week simulated orders):
+     ```bash
+     npm run seed
+     ```
+
+> **Production Email OTP Note**: Supabase's built-in email service is strictly rate-limited (intended for development only). Before going live at Rathinam Technical Campus, configure a custom SMTP provider (such as **Resend** or SendGrid) in **Supabase Dashboard → Authentication → SMTP Settings** so all student OTP emails deliver reliably.
+
+### 3. Start the dev server
+```bash
+npm run dev
+```
+Open [http://localhost:3000](http://localhost:3000).
+
+---
+
+## Demo Logins per Role
+
+| Role | Route | Demo Login / 4-Digit PIN |
+| --- | --- | --- |
+| **Customer (Student)** | `/` | Click **Sign In** → Instant Demo Sign-In (`Karthik`, `RTC2026BCY077`) or test Roll No + Email OTP |
+| **Counter (Cash POS)** | `/counter` | PIN **`1111`** (or Instant Demo button) |
+| **Cook (Kitchen)** | `/kitchen` | PIN **`2222`** (or Instant Demo button) |
+| **Service Desk** | `/service` | PIN **`3333`** (or Instant Demo button) |
+| **Owner + AI Insights** | `/owner` | PIN **`9999`** (or Instant Demo button) |
+| **Rotating QR Screen** | `/qr-display` | Any Staff/Owner PIN (`1111` / `9999`) |
+| **TV Token Board** | `/board` | Any Staff/Owner PIN (`3333` / `9999`) |
+
+> **After-Hours Demo Tip**: Café hours are `08:30–18:00` IST (Mon–Sat, excluding holidays in `data/college_calendar.csv`). If you are demoing after 6:00 PM IST or on a holiday, sign in to `/owner` (`9999`) → **Café Hours & GPS** → enable **Force Café OPEN**.
+
+---
+
+## How to Demo the "Try to Cheat" Cases
+
+1. **Old QR Photo (> 120s expired)**
+   - On `/`, sign in as a student and tap **Scan Café QR to Order**.
+   - Click **Test Old QR Photo** (or paste a code from > 2 minutes ago).
+   - **Result**: Server rejects it (`QR code expired or invalid (rotates every 60s)`).
+2. **Ordering Outside the Café (> 60m geofence)**
+   - Open **Scan Café QR to Order**, toggle **Simulate Outside Café (GPS: 550m Away)**, and enter the live 6-digit code from `/qr-display` or `/counter`.
+   - **Result**: Server rejects with distance error (`550m away from café, limit 60m`).
+3. **Opening `/qr-display` from Class (Unauthenticated)**
+   - Sign out and navigate directly to `/qr-display`.
+   - **Result**: Blocked by `StaffLoginGate` (401 on `/api/qr/current` without a valid staff/owner PIN session).
+4. **Fake Payment Screenshot / Tampered Signature**
+   - Unlock Order Mode with the live 6-digit code from `/qr-display` (or `/counter`), add items, tap **Pay via UPI (Razorpay Test)**, then click **Test Fake Screenshot**.
+   - **Result**: Server rejects the tampered HMAC signature (`Payment signature verification failed`). The unpaid order **never** appears on `/kitchen`.
+5. **Double Tap During Payment (Idempotency)**
+   - Tap **Pay via UPI** twice rapidly on the same cart.
+   - **Result**: The pre-generated `idempotencyKey` returns the exact same order ID and Razorpay order ID—never creating two orders or charging twice.
+6. **Delayed Bank Confirmation**
+   - In the Razorpay Test modal, click **Simulate Delayed Bank**.
+   - **Result**: Status becomes **`PAYMENT PENDING`** (never `Failed`), visible in the Owner dashboard for auto-resolve or refund.
+7. **Reusing a Pickup Code**
+   - Complete a paid order, mark it **READY** in `/kitchen`, deliver it using its 4-digit pickup code in `/service` or `/counter`, and try entering the same 4-digit code again.
+   - **Result**: Rejected (`No active order matches that pickup code / already delivered`).
+8. **Café Device Offline (> 2 min missing heartbeat)**
+   - In `/owner` → **Sales & Uncollected**, click **Simulate Offline** on the Café Device Heartbeat card.
+   - **Result**: Red banner `"Online ordering paused – please use the counter"` appears across the customer app and TV board, and QR unlocks return `503`.
