@@ -1,0 +1,5 @@
+setting,value,note
+open_time,08:30,PLACEHOLDER - confirm real opening time with cafe owner
+close_time,18:00,given
+working_days,Mon-Sat,Sundays and listed dates are holidays
+prep_buffer_min,10,Kitchen starts batch prep 10 min before each break
