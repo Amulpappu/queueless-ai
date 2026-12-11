@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { GraduationCap, Mail, ShieldCheck, X } from "lucide-react";
+import { Mail, ShieldCheck, X } from "lucide-react";
 import { useApp } from "@/components/AppContext";
 import { t } from "@/lib/i18n";
 
@@ -84,30 +84,28 @@ export function CustomerLoginModal({ open, onClose }: CustomerLoginModalProps) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-3 sm:items-center">
-      <div className="w-full max-w-md rounded-3xl bg-white p-5 shadow-2xl">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-orange-100 text-orange-600">
-              <GraduationCap className="h-5 w-5" />
-            </div>
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-[#1F2A44]/60 p-3 sm:items-center">
+      <div className="w-full max-w-md rounded-[12px] border border-[#EADFCF] bg-[#FBF7F0] p-5 text-[#1F2A44]">
+        <div className="flex items-center justify-between border-b border-[#EADFCF] pb-3">
+          <div className="flex items-center gap-2.5">
+            <img src="/brand/QueueLess-Icon.svg" alt="" className="h-9 w-9" />
             <div>
-              <h2 className="text-lg font-bold text-stone-900">{copy.signIn}</h2>
-              <p className="text-xs text-stone-500">One account per roll number</p>
+              <h2 className="font-heading text-lg text-[#1F2A44]">{copy.signIn}</h2>
+              <p className="text-xs text-[#5B6475]">One account per roll number</p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-stone-100 text-stone-600"
+            className="flex h-9 w-9 items-center justify-center rounded-[8px] border border-[#EADFCF] bg-white text-[#5B6475]"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" />
           </button>
         </div>
 
         {step === "request" ? (
           <form onSubmit={handleSendOtp} className="mt-4 space-y-3">
             <div>
-              <label className="block text-xs font-semibold text-stone-600">
+              <label className="block text-xs font-bold text-[#1F2A44]">
                 {copy.rollNumber} (e.g. RTC2026BCY077)
               </label>
               <input
@@ -115,12 +113,12 @@ export function CustomerLoginModal({ open, onClose }: CustomerLoginModalProps) {
                 value={rollNumber}
                 onChange={(e) => setRollNumber(e.target.value.toUpperCase())}
                 placeholder="RTC2026BCY077"
-                className="mt-1 w-full rounded-2xl border border-stone-300 px-3.5 py-3 font-mono text-sm uppercase focus:border-orange-500 focus:outline-none"
+                className="mt-1 w-full rounded-[8px] border border-[#EADFCF] bg-white px-3.5 py-2.5 font-mono-code text-sm uppercase focus:border-[#1F2A44] focus:outline-none"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-stone-600">
-                {copy.emailAddress} (any email works)
+              <label className="block text-xs font-bold text-[#1F2A44]">
+                {copy.emailAddress}
               </label>
               <input
                 required
@@ -128,25 +126,29 @@ export function CustomerLoginModal({ open, onClose }: CustomerLoginModalProps) {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="student@gmail.com"
-                className="mt-1 w-full rounded-2xl border border-stone-300 px-3.5 py-3 text-sm focus:border-orange-500 focus:outline-none"
+                className="mt-1 w-full rounded-[8px] border border-[#EADFCF] bg-white px-3.5 py-2.5 text-sm focus:border-[#1F2A44] focus:outline-none"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-stone-600">
-                Full Name (for first-time students)
+              <label className="block text-xs font-bold text-[#1F2A44]">
+                Full Name (first-time students)
               </label>
               <input
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder="Karthik Subramanian"
-                className="mt-1 w-full rounded-2xl border border-stone-300 px-3.5 py-3 text-sm focus:border-orange-500 focus:outline-none"
+                className="mt-1 w-full rounded-[8px] border border-[#EADFCF] bg-white px-3.5 py-2.5 text-sm focus:border-[#1F2A44] focus:outline-none"
               />
             </div>
-            {error && <p className="rounded-xl bg-red-50 p-2.5 text-xs text-red-700">{error}</p>}
+            {error && (
+              <p className="rounded-[8px] border border-[#1F2A44] bg-white p-2.5 text-xs font-bold text-[#1F2A44]">
+                {error}
+              </p>
+            )}
             <button
               type="submit"
               disabled={busy}
-              className="flex w-full items-center justify-center gap-2 rounded-2xl bg-orange-600 py-3.5 text-sm font-bold text-white hover:bg-orange-500 disabled:opacity-50"
+              className="flex h-11 w-full items-center justify-center gap-2 rounded-[8px] bg-[#F28C28] text-sm font-extrabold text-[#1F2A44] hover:opacity-95 disabled:opacity-50"
             >
               <Mail className="h-4 w-4" /> {busy ? "Sending..." : copy.sendOtp}
             </button>
@@ -154,12 +156,12 @@ export function CustomerLoginModal({ open, onClose }: CustomerLoginModalProps) {
         ) : (
           <form onSubmit={handleVerifyOtp} className="mt-4 space-y-3">
             {demoOtpHint && (
-              <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-800">
-                Demo Mode OTP: <strong className="font-mono text-sm">{demoOtpHint}</strong>
+              <div className="rounded-[8px] border border-[#EADFCF] bg-white p-3 text-xs text-[#1F2A44]">
+                Demo Mode OTP: <strong className="font-mono-code text-sm">{demoOtpHint}</strong>
               </div>
             )}
             <div>
-              <label className="block text-xs font-semibold text-stone-600">
+              <label className="block text-xs font-bold text-[#1F2A44]">
                 Enter 6-digit OTP sent to {email}
               </label>
               <input
@@ -168,21 +170,25 @@ export function CustomerLoginModal({ open, onClose }: CustomerLoginModalProps) {
                 value={otp}
                 onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
                 placeholder="123456"
-                className="mt-1 w-full rounded-2xl border border-stone-300 px-4 py-3.5 text-center font-mono text-xl font-bold tracking-[0.4em] focus:border-orange-500 focus:outline-none"
+                className="mt-1 w-full rounded-[8px] border border-[#EADFCF] bg-white px-4 py-3 text-center font-mono-code text-xl font-bold tracking-[0.4em] focus:border-[#1F2A44] focus:outline-none"
               />
             </div>
-            {error && <p className="rounded-xl bg-red-50 p-2.5 text-xs text-red-700">{error}</p>}
+            {error && (
+              <p className="rounded-[8px] border border-[#1F2A44] bg-white p-2.5 text-xs font-bold text-[#1F2A44]">
+                {error}
+              </p>
+            )}
             <button
               type="submit"
               disabled={busy || otp.length !== 6}
-              className="w-full rounded-2xl bg-orange-600 py-3.5 text-sm font-bold text-white hover:bg-orange-500 disabled:opacity-50"
+              className="h-11 w-full rounded-[8px] bg-[#F28C28] text-sm font-extrabold text-[#1F2A44] hover:opacity-95 disabled:opacity-50"
             >
               {busy ? "Verifying..." : copy.verifyOtp}
             </button>
             <button
               type="button"
               onClick={() => setStep("request")}
-              className="w-full py-2 text-xs font-medium text-stone-500 hover:text-stone-700"
+              className="w-full py-1.5 text-xs font-bold text-[#5B6475] hover:text-[#1F2A44]"
             >
               Change roll number or email
             </button>
@@ -190,9 +196,9 @@ export function CustomerLoginModal({ open, onClose }: CustomerLoginModalProps) {
         )}
 
         {demoMode && (
-          <div className="mt-4 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-3">
-            <div className="flex items-center gap-1.5 text-xs font-semibold text-emerald-800">
-              <ShieldCheck className="h-4 w-4" /> Demo Mode — Skip OTP
+          <div className="mt-4 rounded-[12px] border border-[#EADFCF] bg-white p-3.5">
+            <div className="flex items-center gap-1.5 text-xs font-bold text-[#1F2A44]">
+              <ShieldCheck className="h-4 w-4 text-[#F28C28]" /> Demo Mode — Skip OTP
             </div>
             <button
               type="button"
@@ -200,9 +206,9 @@ export function CustomerLoginModal({ open, onClose }: CustomerLoginModalProps) {
                 await demoSwitchRole("customer");
                 onClose();
               }}
-              className="mt-2 w-full rounded-xl bg-emerald-600 py-2.5 text-xs font-bold text-white hover:bg-emerald-500"
+              className="mt-2 h-10 w-full rounded-[8px] bg-[#1F2A44] text-xs font-bold text-[#FBF7F0] hover:opacity-95"
             >
-              Instant Sign-In as Karthik (RTC2026BCY077)
+              Sign in as Karthik (RTC2026BCY077)
             </button>
           </div>
         )}

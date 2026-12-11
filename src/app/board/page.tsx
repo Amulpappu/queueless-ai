@@ -20,7 +20,7 @@ export default function TvBoardPage() {
     <StaffLoginGate
       allowedRoles={["cook", "counter", "service", "owner"]}
       title="TV Token Board"
-      subtitle="Staff login required. Shows big Preparing & Ready token numbers with voice call-out."
+      subtitle="Staff login required. Shows Preparing & Ready token numbers with voice call-out."
       defaultDemoRole="service"
     >
       <TvBoardInner />
@@ -62,7 +62,6 @@ function TvBoardInner() {
         const nextReady: BoardToken[] = d.ready || [];
         const nextPrep: BoardToken[] = d.preparing || [];
 
-        // Announce newly ready tokens
         for (const tok of nextReady) {
           if (!announcedRef.current.has(tok.id)) {
             if (announcedRef.current.size > 0) {
@@ -77,7 +76,10 @@ function TvBoardInner() {
         setPausedBanner(d.heartbeat && !d.heartbeat.is_online);
         setIsOnline(true);
         if (typeof window !== "undefined") {
-          localStorage.setItem(BOARD_CACHE_KEY, JSON.stringify({ preparing: nextPrep, ready: nextReady }));
+          localStorage.setItem(
+            BOARD_CACHE_KEY,
+            JSON.stringify({ preparing: nextPrep, ready: nextReady })
+          );
         }
       }
     } catch {
@@ -99,7 +101,6 @@ function TvBoardInner() {
     return () => clearInterval(poll);
   }, [fetchBoard]);
 
-  // Smooth auto-scroll when columns overflow TV viewport
   useEffect(() => {
     const id = setInterval(() => {
       [readyScrollRef.current, prepScrollRef.current].forEach((el) => {
@@ -115,29 +116,29 @@ function TvBoardInner() {
   }, []);
 
   return (
-    <div className="flex min-h-screen flex-col bg-stone-950 text-white">
+    <div className="flex min-h-screen flex-col bg-[#1F2A44] text-[#FBF7F0]">
       {pausedBanner && (
-        <div className="bg-red-600 py-2 text-center text-base font-extrabold">
+        <div className="bg-[#F28C28] py-2 text-center text-sm font-extrabold text-[#1F2A44]">
           Online ordering paused – please use the counter
         </div>
       )}
 
-      <header className="flex items-center justify-between border-b border-stone-800 px-6 py-4">
+      <header className="flex items-center justify-between border-b border-[#EADFCF]/20 px-6 py-4">
         <div className="flex items-center gap-3">
           <Link
-            href="/"
-            className="flex items-center gap-1 rounded-full bg-stone-800 px-3 py-1.5 text-xs font-semibold text-stone-300"
+            href="/staff"
+            className="flex h-9 items-center gap-1 rounded-[8px] border border-[#EADFCF]/25 px-3 text-xs font-bold text-[#FBF7F0]"
           >
-            <ArrowLeft className="h-3.5 w-3.5" /> App
+            <ArrowLeft className="h-3.5 w-3.5" /> Staff
           </Link>
-          <div>
-            <h1 className="text-2xl font-black tracking-tight">
-              QueueLess AI · Rathinam Café Token Board
-            </h1>
-            <p className="text-xs text-stone-400">
-              தயாராகும் &amp; தயார் நிலை டோக்கன் எண்கள்
-            </p>
-          </div>
+          <img
+            src="/brand/QueueLess-Logo-Dark.png"
+            alt="QueueLess AI"
+            className="h-8 w-auto"
+          />
+          <span className="hidden text-xs text-[#EADFCF]/75 sm:inline">
+            · தயாராகும் &amp; தயார் நிலை டோக்கன் எண்கள்
+          </span>
         </div>
 
         <div className="flex items-center gap-3">
@@ -148,34 +149,32 @@ function TvBoardInner() {
               setVoiceOn(next);
               if (next && ready[0]) speakReady(ready[0].token_number);
             }}
-            className={`flex items-center gap-2 rounded-full px-4 py-2 text-sm font-bold ${
-              voiceOn ? "bg-emerald-600 text-white" : "bg-stone-800 text-stone-400"
+            className={`flex h-10 items-center gap-2 rounded-[8px] px-4 text-xs font-extrabold ${
+              voiceOn
+                ? "bg-[#F28C28] text-[#1F2A44]"
+                : "border border-[#EADFCF]/25 text-[#EADFCF]"
             }`}
           >
             {voiceOn ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
-            Voice Call-Out {voiceOn ? "ON" : "OFF"}
+            Voice {voiceOn ? "ON" : "OFF"}
           </button>
 
-          <span
-            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold ${
-              isOnline ? "bg-emerald-500/20 text-emerald-300" : "bg-amber-500/20 text-amber-300"
-            }`}
-          >
+          <span className="inline-flex items-center gap-1.5 rounded-[8px] border border-[#EADFCF]/25 px-3 py-1.5 text-xs font-bold text-[#EADFCF]">
             {isOnline ? <Wifi className="h-3.5 w-3.5" /> : <WifiOff className="h-3.5 w-3.5" />}
-            {isOnline ? "Live" : "Offline Cache"}
+            {isOnline ? "Live" : "Offline"}
           </span>
         </div>
       </header>
 
       <main className="grid flex-1 grid-cols-1 gap-6 p-6 md:grid-cols-2">
         {/* PREPARING COLUMN */}
-        <section className="flex flex-col rounded-3xl border border-amber-500/30 bg-stone-900 p-6">
-          <div className="flex items-center justify-between border-b border-stone-800 pb-4">
+        <section className="flex flex-col rounded-[12px] border border-[#EADFCF]/25 p-6">
+          <div className="flex items-center justify-between border-b border-[#EADFCF]/20 pb-4">
             <div>
-              <h2 className="text-3xl font-black text-amber-400">PREPARING</h2>
-              <p className="text-sm text-stone-400">தயாராகிறது</p>
+              <h2 className="font-heading text-3xl text-[#FBF7F0]">PREPARING</h2>
+              <p className="text-sm text-[#EADFCF]/70">தயாராகிறது</p>
             </div>
-            <span className="rounded-2xl bg-amber-500/20 px-4 py-1 text-2xl font-black text-amber-300">
+            <span className="font-mono-code text-2xl font-extrabold text-[#EADFCF]">
               {preparing.length}
             </span>
           </div>
@@ -184,19 +183,19 @@ function TvBoardInner() {
             className="mt-6 grid max-h-[65vh] grid-cols-2 gap-4 overflow-y-auto pr-1"
           >
             {preparing.length === 0 ? (
-              <div className="col-span-2 py-16 text-center text-xl text-stone-600">
+              <div className="col-span-2 py-16 text-center text-lg text-[#EADFCF]/50">
                 No orders preparing
               </div>
             ) : (
               preparing.map((tok) => (
                 <div
                   key={tok.id}
-                  className="rounded-2xl border border-stone-700 bg-stone-950 p-5 text-center"
+                  className="rounded-[12px] border border-[#EADFCF]/30 bg-[#1F2A44] p-5 text-center"
                 >
-                  <div className="font-mono text-4xl font-black text-amber-300">
+                  <div className="font-mono-code text-4xl font-extrabold text-[#FBF7F0]">
                     #{tok.token_number}
                   </div>
-                  <div className="mt-1 text-xs font-semibold text-stone-400">
+                  <div className="mt-1 font-mono-code text-xs text-[#EADFCF]/70">
                     {tok.token_display} · ~{tok.estimated_wait_min}m
                   </div>
                 </div>
@@ -205,14 +204,14 @@ function TvBoardInner() {
           </div>
         </section>
 
-        {/* READY COLUMN */}
-        <section className="flex flex-col rounded-3xl border-2 border-emerald-500/60 bg-emerald-950/30 p-6">
-          <div className="flex items-center justify-between border-b border-emerald-500/30 pb-4">
+        {/* READY COLUMN (Cream Paper Tickets!) */}
+        <section className="flex flex-col rounded-[12px] border-2 border-[#F28C28] bg-[#FBF7F0] p-6 text-[#1F2A44]">
+          <div className="flex items-center justify-between border-b-2 border-dashed border-[#EADFCF] pb-4">
             <div>
-              <h2 className="text-3xl font-black text-emerald-400">READY FOR PICKUP</h2>
-              <p className="text-sm text-emerald-200/70">பெற்றுக்கொள்ள தயார்</p>
+              <h2 className="font-heading text-3xl text-[#1F2A44]">READY FOR PICKUP</h2>
+              <p className="text-sm text-[#5B6475]">பெற்றுக்கொள்ள தயார்</p>
             </div>
-            <span className="rounded-2xl bg-emerald-500/20 px-4 py-1 text-2xl font-black text-emerald-300">
+            <span className="font-mono-code text-2xl font-extrabold text-[#F28C28]">
               {ready.length}
             </span>
           </div>
@@ -221,7 +220,7 @@ function TvBoardInner() {
             className="mt-6 grid max-h-[65vh] grid-cols-2 gap-4 overflow-y-auto pr-1"
           >
             {ready.length === 0 ? (
-              <div className="col-span-2 py-16 text-center text-xl text-stone-500">
+              <div className="col-span-2 py-16 text-center text-lg text-[#5B6475]">
                 Waiting for next ready token...
               </div>
             ) : (
@@ -230,13 +229,13 @@ function TvBoardInner() {
                   key={tok.id}
                   type="button"
                   onClick={() => speakReady(tok.token_number)}
-                  className="rounded-2xl bg-emerald-600 p-6 text-center shadow-lg transition hover:bg-emerald-500"
+                  className="rounded-[12px] border-2 border-[#1F2A44] bg-white p-6 text-center hover:bg-[#FBF7F0]"
                 >
-                  <div className="font-mono text-5xl font-black text-white">
+                  <div className="font-mono-code text-5xl font-extrabold text-[#1F2A44]">
                     #{tok.token_number}
                   </div>
-                  <div className="mt-1 text-xs font-bold text-emerald-100">
-                    {tok.token_display} · Tap to call out
+                  <div className="mt-1 font-mono-code text-xs font-bold text-[#5B6475]">
+                    {tok.token_display} · Tap to call
                   </div>
                 </button>
               ))

@@ -6,7 +6,6 @@ import {
   AlertTriangle,
   ArrowLeft,
   CheckCircle2,
-  ChefHat,
   Clock,
   Flame,
   Wifi,
@@ -29,7 +28,7 @@ export default function KitchenPage() {
   return (
     <StaffLoginGate
       allowedRoles={["cook", "owner"]}
-      title="Kitchen Display System"
+      title="Kitchen Display"
       subtitle="Paid orders only, oldest first. Express lane for ready-made items."
       defaultDemoRole="cook"
     >
@@ -114,12 +113,13 @@ function KitchenInner() {
   }, [fetchOrders]);
 
   async function updateOrder(orderId: string, action: "mark_preparing" | "mark_ready") {
-    // Optimistic local update (works offline too!)
     setOrders((prev) =>
       action === "mark_ready"
         ? prev.filter((o) => o.id !== orderId)
         : prev.map((o) =>
-            o.id === orderId ? { ...o, order_status: "preparing", preparing_at: new Date().toISOString() } : o
+            o.id === orderId
+              ? { ...o, order_status: "preparing", preparing_at: new Date().toISOString() }
+              : o
           )
     );
 
@@ -141,7 +141,6 @@ function KitchenInner() {
     }
   }
 
-  // Separate EXPRESS lane (all ready-made items: tea, puff, samosa) vs Main Kitchen
   const expressOrders = useMemo(
     () => orders.filter((o) => o.items.length > 0 && o.items.every((i) => i.is_ready_made)),
     [orders]
@@ -151,9 +150,11 @@ function KitchenInner() {
     [orders]
   );
 
-  // Grouped-by-item batch totals for cooks
   const groupedItems = useMemo(() => {
-    const map = new Map<string, { name_en: string; name_ta: string; qty: number; readyMade: boolean }>();
+    const map = new Map<
+      string,
+      { name_en: string; name_ta: string; qty: number; readyMade: boolean }
+    >();
     for (const o of orders) {
       for (const it of o.items) {
         const cur = map.get(it.menu_item_id) || {
@@ -169,7 +170,7 @@ function KitchenInner() {
     return Array.from(map.values()).sort((a, b) => b.qty - a.qty);
   }, [orders]);
 
-  function renderOrderCard(o: Order) {
+  function renderTicket(o: Order) {
     const elapsedMin = Math.max(
       0,
       Math.floor((nowMs - new Date(o.paid_at || o.created_at).getTime()) / 60000)
@@ -179,78 +180,73 @@ function KitchenInner() {
     return (
       <div
         key={o.id}
-        className={`rounded-2xl border-2 p-4 shadow-md transition ${
+        className={`rounded-[12px] border-2 p-4 ${
           isOverdue
-            ? "border-red-500 bg-red-950/50"
-            : o.order_status === "preparing"
-            ? "border-amber-500/70 bg-stone-900"
-            : "border-stone-700 bg-stone-900"
+            ? "border-[#B91C1C] bg-[#FEF2F2] text-[#1F2A44]"
+            : "border-[#EADFCF] bg-[#FBF7F0] text-[#1F2A44]"
         }`}
       >
         <div className="flex items-center justify-between gap-2">
           <div>
-            <span className="font-mono text-2xl font-black text-white">{o.token_display}</span>
-            {o.is_bulk_order && (
-              <span className="ml-2 rounded-full bg-purple-600 px-2 py-0.5 text-[10px] font-bold">
-                BULK
-              </span>
-            )}
+            <span className="font-mono-code text-2xl font-extrabold text-[#1F2A44]">
+              #{o.token_number}
+            </span>
+            <span className="ml-2 font-mono-code text-xs text-[#5B6475]">
+              {o.token_display}
+            </span>
           </div>
           <span
-            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-extrabold ${
+            className={`inline-flex items-center gap-1 rounded-[8px] px-2 py-1 text-xs font-bold ${
               isOverdue
-                ? "bg-red-600 text-white"
-                : "bg-stone-800 text-stone-300"
+                ? "bg-[#B91C1C] text-white"
+                : "border border-[#EADFCF] bg-white text-[#5B6475]"
             }`}
           >
             <Clock className="h-3.5 w-3.5" />
-            {elapsedMin}m / {o.estimated_wait_min}m est
+            {elapsedMin}m / {o.estimated_wait_min}m
           </span>
         </div>
 
         {isOverdue && (
-          <div className="mt-2 flex items-center gap-1.5 rounded-lg bg-red-600/30 px-2.5 py-1 text-xs font-bold text-red-200">
-            <AlertTriangle className="h-3.5 w-3.5" /> Delayed &gt;1.5× estimate — prioritize!
+          <div className="mt-2 flex items-center gap-1.5 text-xs font-bold text-[#B91C1C]">
+            <AlertTriangle className="h-3.5 w-3.5" /> Delayed &gt;1.5× estimate
           </div>
         )}
 
-        <ul className="mt-3 space-y-1.5 border-y border-stone-800 py-3">
+        <ul className="my-3 space-y-1.5 border-y border-dashed border-[#EADFCF] py-3">
           {o.items.map((it) => (
-            <li key={it.id} className="flex items-center justify-between text-base font-bold text-stone-100">
+            <li key={it.id} className="flex items-center justify-between text-sm font-bold">
               <span>
-                <span className="mr-2 inline-block rounded-lg bg-orange-600 px-2 py-0.5 text-sm font-black">
+                <span className="mr-2 inline-block rounded-[6px] bg-[#1F2A44] px-2 py-0.5 font-mono-code text-xs text-[#FBF7F0]">
                   {it.quantity}×
                 </span>
                 {it.item_name_en}
-                <span className="ml-1.5 text-xs font-normal text-stone-400">({it.item_name_ta})</span>
-              </span>
-              {it.is_ready_made && (
-                <span className="rounded bg-amber-400/20 px-1.5 py-0.5 text-[10px] font-bold text-amber-300">
-                  EXPRESS
+                <span className="ml-1.5 text-xs font-normal text-[#5B6475]">
+                  ({it.item_name_ta})
                 </span>
-              )}
+              </span>
             </li>
           ))}
         </ul>
 
-        <div className="mt-3 grid grid-cols-2 gap-2.5">
+        <div className="grid grid-cols-2 gap-2">
           <button
             type="button"
             disabled={o.order_status === "preparing"}
             onClick={() => updateOrder(o.id, "mark_preparing")}
-            className={`flex h-12 items-center justify-center gap-1.5 rounded-xl text-sm font-extrabold transition ${
+            className={`flex h-11 items-center justify-center gap-1.5 rounded-[8px] border text-xs font-extrabold ${
               o.order_status === "preparing"
-                ? "bg-amber-500/20 text-amber-300 ring-1 ring-amber-500/40"
-                : "bg-amber-500 text-stone-950 hover:bg-amber-400 active:scale-95"
+                ? "border-[#1F2A44] bg-[#1F2A44] text-[#FBF7F0]"
+                : "border-[#1F2A44] bg-white text-[#1F2A44] hover:bg-[#1F2A44] hover:text-[#FBF7F0]"
             }`}
           >
             <Flame className="h-4 w-4" />
-            {o.order_status === "preparing" ? "PREPARING..." : "PREPARING"}
+            {o.order_status === "preparing" ? "PREPARING" : "START"}
           </button>
           <button
             type="button"
             onClick={() => updateOrder(o.id, "mark_ready")}
-            className="flex h-12 items-center justify-center gap-1.5 rounded-xl bg-emerald-600 text-sm font-extrabold text-white hover:bg-emerald-500 active:scale-95"
+            className="flex h-11 items-center justify-center gap-1.5 rounded-[8px] bg-[#F28C28] text-xs font-extrabold text-[#1F2A44] hover:opacity-95"
           >
             <CheckCircle2 className="h-4 w-4" /> READY
           </button>
@@ -260,40 +256,37 @@ function KitchenInner() {
   }
 
   return (
-    <div className="min-h-screen bg-stone-950 text-stone-100">
-      <header className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-3 border-b border-stone-800 bg-stone-950/95 px-4 py-3 backdrop-blur">
+    <div className="min-h-screen bg-[#1F2A44] text-[#FBF7F0]">
+      <header className="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-3 border-b border-[#EADFCF]/20 bg-[#1F2A44] px-4 py-3">
         <div className="flex items-center gap-3">
           <Link
-            href="/"
-            className="flex items-center gap-1 rounded-full bg-stone-800 px-3 py-1.5 text-xs font-semibold text-stone-300"
+            href="/staff"
+            className="flex h-9 items-center gap-1 rounded-[8px] border border-[#EADFCF]/25 px-3 text-xs font-bold text-[#FBF7F0]"
           >
-            <ArrowLeft className="h-3.5 w-3.5" /> App
+            <ArrowLeft className="h-3.5 w-3.5" /> Staff
           </Link>
-          <div className="flex items-center gap-2">
-            <ChefHat className="h-6 w-6 text-orange-500" />
-            <div>
-              <h1 className="text-lg font-extrabold">Kitchen Screen (PAID Orders Only)</h1>
-              <p className="text-xs text-stone-400">
-                {user?.full_name} · {orders.length} active orders
-              </p>
-            </div>
-          </div>
+          <img
+            src="/brand/QueueLess-Logo-Dark.png"
+            alt="QueueLess AI"
+            className="h-8 w-auto"
+          />
+          <span className="text-xs text-[#EADFCF]/80">
+            Kitchen · {user?.full_name} ({orders.length} active)
+          </span>
         </div>
 
         <div className="flex items-center gap-2">
-          <span
-            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${
-              isOnline ? "bg-emerald-500/20 text-emerald-300" : "bg-amber-500/20 text-amber-300"
-            }`}
-          >
-            {isOnline ? <Wifi className="h-3.5 w-3.5" /> : <WifiOff className="h-3.5 w-3.5" />}
-            {isOnline
-              ? "Live Sync"
-              : `Offline Queue (${pendingSync.length} pending sync)`}
+          <span className="inline-flex items-center gap-1.5 rounded-[8px] border border-[#EADFCF]/25 px-3 py-1.5 text-xs font-bold text-[#FBF7F0]">
+            {isOnline ? (
+              <Wifi className="h-3.5 w-3.5 text-[#F28C28]" />
+            ) : (
+              <WifiOff className="h-3.5 w-3.5 text-[#F28C28]" />
+            )}
+            {isOnline ? "Live Sync" : `Offline (${pendingSync.length} queued)`}
           </span>
           <button
             onClick={logout}
-            className="rounded-full bg-stone-800 px-3 py-1.5 text-xs font-semibold text-stone-300"
+            className="h-9 rounded-[8px] border border-[#EADFCF]/25 px-3 text-xs font-bold text-[#FBF7F0]"
           >
             Sign Out
           </button>
@@ -301,25 +294,20 @@ function KitchenInner() {
       </header>
 
       <main className="mx-auto max-w-7xl space-y-6 p-4">
-        {/* Grouped-by-Item Batch Summary */}
-        <section className="rounded-2xl border border-stone-800 bg-stone-900 p-4">
-          <h2 className="text-xs font-bold uppercase tracking-wider text-stone-400">
-            Grouped by Item — Total to Cook Right Now
+        <section className="rounded-[12px] border border-[#EADFCF]/25 bg-[#FBF7F0] p-4 text-[#1F2A44]">
+          <h2 className="text-xs font-bold uppercase tracking-wider text-[#5B6475]">
+            Grouped by Item — Cook Now
           </h2>
           {groupedItems.length === 0 ? (
-            <p className="mt-2 text-sm text-stone-500">All caught up! No pending items.</p>
+            <p className="mt-2 text-sm text-[#5B6475]">All caught up. No pending items.</p>
           ) : (
             <div className="mt-2.5 flex flex-wrap gap-2">
               {groupedItems.map((g) => (
                 <div
                   key={g.name_en}
-                  className={`flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-bold ${
-                    g.readyMade
-                      ? "bg-amber-500/15 text-amber-200 ring-1 ring-amber-500/30"
-                      : "bg-stone-800 text-white"
-                  }`}
+                  className="flex items-center gap-2 rounded-[8px] border border-[#EADFCF] bg-white px-3 py-2 text-sm font-bold"
                 >
-                  <span className="rounded-md bg-orange-600 px-2 py-0.5 text-xs font-black text-white">
+                  <span className="rounded-[6px] bg-[#1F2A44] px-2 py-0.5 font-mono-code text-xs text-[#FBF7F0]">
                     {g.qty}×
                   </span>
                   <span>{g.name_en}</span>
@@ -329,42 +317,39 @@ function KitchenInner() {
           )}
         </section>
 
-        {/* Two-column layout: EXPRESS Lane + Main Cooking Queue */}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-          {/* EXPRESS LANE (ready-made: tea, puff, samosa) */}
-          <section className="space-y-3 rounded-3xl border border-amber-500/30 bg-amber-950/20 p-4">
+          <section className="space-y-3 rounded-[12px] border border-[#EADFCF]/25 p-4">
             <div className="flex items-center justify-between">
-              <h2 className="flex items-center gap-1.5 text-base font-extrabold text-amber-300">
-                <Zap className="h-5 w-5" /> EXPRESS LANE (Ready-Made)
+              <h2 className="flex items-center gap-1.5 font-heading text-lg text-[#F28C28]">
+                <Zap className="h-4 w-4" /> Express (Ready-Made)
               </h2>
-              <span className="rounded-full bg-amber-500/20 px-2.5 py-0.5 text-xs font-bold text-amber-200">
+              <span className="font-mono-code text-sm font-bold text-[#EADFCF]">
                 {expressOrders.length}
               </span>
             </div>
             {expressOrders.length === 0 ? (
-              <p className="py-8 text-center text-sm text-stone-500">No express orders waiting.</p>
+              <p className="py-8 text-center text-sm text-[#EADFCF]/60">No express tickets.</p>
             ) : (
-              expressOrders.map(renderOrderCard)
+              expressOrders.map(renderTicket)
             )}
           </section>
 
-          {/* MAIN KITCHEN QUEUE (Oldest First) */}
           <section className="space-y-3 lg:col-span-2">
             <div className="flex items-center justify-between">
-              <h2 className="text-base font-extrabold text-white">
+              <h2 className="font-heading text-lg text-[#FBF7F0]">
                 Main Kitchen Queue (Oldest First)
               </h2>
-              <span className="rounded-full bg-stone-800 px-2.5 py-0.5 text-xs font-bold text-stone-300">
+              <span className="font-mono-code text-sm font-bold text-[#EADFCF]">
                 {regularOrders.length}
               </span>
             </div>
             {regularOrders.length === 0 ? (
-              <div className="rounded-3xl border border-stone-800 bg-stone-900 p-10 text-center text-stone-500">
+              <div className="rounded-[12px] border border-[#EADFCF]/25 p-10 text-center text-sm text-[#EADFCF]/60">
                 No cooked-to-order tickets waiting.
               </div>
             ) : (
               <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                {regularOrders.map(renderOrderCard)}
+                {regularOrders.map(renderTicket)}
               </div>
             )}
           </section>

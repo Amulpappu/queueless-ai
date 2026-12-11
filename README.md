@@ -70,6 +70,7 @@ Open [http://localhost:3000](http://localhost:3000).
 | Role | Route | Access |
 | --- | --- | --- |
 | **Customer (Student)** | `/` | Click **Sign In** → Instant Demo Sign-In (`Karthik`, `RTC2026BCY077`) or test Roll No + Email OTP |
+| **Staff Hub (All Consoles)** | `/staff` | Direct landing page linking QR Display, Kitchen, Counter, Service, Board, and Owner |
 | **Counter (Cash POS)** | `/counter` | Counter staff PIN (demo PIN shown on login screen in Demo Mode only) |
 | **Cook (Kitchen)** | `/kitchen` | Cook staff PIN (demo PIN shown on login screen in Demo Mode only) |
 | **Service Desk** | `/service` | Service staff PIN (demo PIN shown on login screen in Demo Mode only) |

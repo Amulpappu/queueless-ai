@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { Lock, ShieldCheck, ArrowLeft, Delete } from "lucide-react";
+import { ArrowLeft, Delete, Lock, ShieldCheck } from "lucide-react";
 import { useApp } from "@/components/AppContext";
 import type { UserRole } from "@/types";
 
@@ -30,14 +30,13 @@ export function StaffLoginGate({
 
   if (loadingAuth) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-stone-950 text-stone-200">
-        <div className="animate-pulse text-lg font-medium">Checking staff session...</div>
+      <div className="flex min-h-screen items-center justify-center bg-[#1F2A44] text-[#FBF7F0]">
+        <div className="text-base font-bold">Checking staff session...</div>
       </div>
     );
   }
 
   if (user && allowedRoles.includes(user.role)) {
-    // Force first-login PIN change for newly seeded production staff accounts
     if (user.must_change_pin) {
       async function handlePinChange(e: React.FormEvent) {
         e.preventDefault();
@@ -73,20 +72,20 @@ export function StaffLoginGate({
       }
 
       return (
-        <div className="flex min-h-screen flex-col items-center justify-center bg-stone-950 px-4 py-8 text-stone-100">
+        <div className="flex min-h-screen flex-col items-center justify-center bg-[#1F2A44] px-4 py-8 text-[#FBF7F0]">
           <form
             onSubmit={handlePinChange}
-            className="w-full max-w-md space-y-4 rounded-3xl border border-stone-800 bg-stone-900 p-6 shadow-2xl"
+            className="w-full max-w-md space-y-4 rounded-[12px] border border-[#EADFCF]/25 bg-[#FBF7F0] p-6 text-[#1F2A44]"
           >
-            <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/20 px-3 py-1 text-xs font-bold text-amber-300">
+            <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#5B6475]">
               <Lock className="h-3.5 w-3.5" /> First Login · PIN Change Required
-            </span>
-            <h1 className="text-2xl font-bold text-white">Set Your Personal 4-Digit PIN</h1>
-            <p className="text-sm text-stone-400">
-              Welcome, <strong>{user.full_name}</strong>. Replace your one-time temporary PIN with a private 4-digit PIN before continuing.
+            </div>
+            <h1 className="font-heading text-2xl">Set Your Personal 4-Digit PIN</h1>
+            <p className="text-sm text-[#5B6475]">
+              Welcome, <strong>{user.full_name}</strong>. Replace your one-time temporary PIN before continuing.
             </p>
             <div>
-              <label className="block text-xs font-semibold text-stone-300">New 4-Digit PIN</label>
+              <label className="block text-xs font-bold text-[#1F2A44]">New 4-Digit PIN</label>
               <input
                 required
                 type="password"
@@ -95,11 +94,11 @@ export function StaffLoginGate({
                 value={newPin}
                 onChange={(e) => setNewPin(e.target.value.replace(/\D/g, ""))}
                 placeholder="••••"
-                className="mt-1 w-full rounded-2xl border border-stone-700 bg-stone-950 px-4 py-3 text-center font-mono text-2xl tracking-[0.5em] text-white focus:border-orange-500 focus:outline-none"
+                className="mt-1 w-full rounded-[8px] border border-[#EADFCF] bg-white px-4 py-3 text-center font-mono-code text-2xl tracking-[0.5em] text-[#1F2A44] focus:border-[#1F2A44] focus:outline-none"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-stone-300">Confirm New PIN</label>
+              <label className="block text-xs font-bold text-[#1F2A44]">Confirm New PIN</label>
               <input
                 required
                 type="password"
@@ -108,18 +107,18 @@ export function StaffLoginGate({
                 value={confirmPin}
                 onChange={(e) => setConfirmPin(e.target.value.replace(/\D/g, ""))}
                 placeholder="••••"
-                className="mt-1 w-full rounded-2xl border border-stone-700 bg-stone-950 px-4 py-3 text-center font-mono text-2xl tracking-[0.5em] text-white focus:border-orange-500 focus:outline-none"
+                className="mt-1 w-full rounded-[8px] border border-[#EADFCF] bg-white px-4 py-3 text-center font-mono-code text-2xl tracking-[0.5em] text-[#1F2A44] focus:border-[#1F2A44] focus:outline-none"
               />
             </div>
             {error && (
-              <div className="rounded-xl border border-red-500/40 bg-red-500/15 px-3 py-2 text-center text-sm text-red-200">
+              <div className="rounded-[8px] border border-[#1F2A44] bg-white px-3 py-2 text-center text-xs font-bold text-[#1F2A44]">
                 {error}
               </div>
             )}
             <button
               type="submit"
               disabled={submitting || newPin.length !== 4 || confirmPin.length !== 4}
-              className="w-full rounded-2xl bg-orange-600 py-3.5 text-sm font-bold text-white hover:bg-orange-500 disabled:opacity-50"
+              className="h-12 w-full rounded-[8px] bg-[#F28C28] text-sm font-extrabold text-[#1F2A44] hover:opacity-95 disabled:opacity-50"
             >
               {submitting ? "Saving PIN..." : "Save PIN & Continue"}
             </button>
@@ -146,7 +145,7 @@ export function StaffLoginGate({
         setPin("");
       } else if (!allowedRoles.includes(data.user.role)) {
         setError(
-          `Logged in as ${data.user.role.toUpperCase()}, but this screen requires ${allowedRoles.join(" / ").toUpperCase()}.`
+          `Signed in as ${data.user.role.toUpperCase()}, but this screen requires ${allowedRoles.join(" / ").toUpperCase()}.`
         );
         setPin("");
       } else {
@@ -169,42 +168,50 @@ export function StaffLoginGate({
   }
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-stone-950 px-4 py-8 text-stone-100">
-      <div className="w-full max-w-md rounded-3xl border border-stone-800 bg-stone-900 p-6 shadow-2xl">
-        <div className="mb-6 flex items-center justify-between">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-[#1F2A44] px-4 py-8 text-[#FBF7F0]">
+      <div className="mb-5">
+        <img
+          src="/brand/QueueLess-Logo-Dark.png"
+          alt="QueueLess AI"
+          className="h-9 w-auto"
+        />
+      </div>
+
+      <div className="w-full max-w-md rounded-[12px] border border-[#EADFCF] bg-[#FBF7F0] p-6 text-[#1F2A44]">
+        <div className="mb-4 flex items-center justify-between">
           <Link
-            href="/"
-            className="inline-flex items-center gap-1.5 rounded-full bg-stone-800 px-3 py-1.5 text-xs font-medium text-stone-300 hover:bg-stone-700"
+            href="/staff"
+            className="inline-flex h-9 items-center gap-1.5 rounded-[8px] border border-[#EADFCF] bg-white px-3 text-xs font-bold text-[#1F2A44] hover:border-[#1F2A44]"
           >
-            <ArrowLeft className="h-3.5 w-3.5" /> Customer App
+            <ArrowLeft className="h-3.5 w-3.5" /> Staff Hub
           </Link>
-          <span className="inline-flex items-center gap-1 rounded-full bg-orange-500/20 px-2.5 py-1 text-xs font-semibold text-orange-300">
-            <Lock className="h-3.5 w-3.5" /> Staff PIN Required
+          <span className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-[#5B6475]">
+            <Lock className="h-3.5 w-3.5" /> Staff PIN
           </span>
         </div>
 
-        <h1 className="text-2xl font-bold text-white">{title}</h1>
-        <p className="mt-1 text-sm text-stone-400">{subtitle}</p>
+        <h1 className="font-heading text-2xl text-[#1F2A44]">{title}</h1>
+        <p className="mt-1 text-sm text-[#5B6475]">{subtitle}</p>
 
         {user && !allowedRoles.includes(user.role) && (
-          <div className="mt-4 rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-xs text-amber-200">
-            Signed in as <strong>{user.full_name}</strong> ({user.role}). Sign in with an authorized staff PIN below or{" "}
-            <button onClick={logout} className="underline">
+          <div className="mt-3 rounded-[8px] border border-[#EADFCF] bg-white p-3 text-xs text-[#1F2A44]">
+            Signed in as <strong>{user.full_name}</strong> ({user.role}). Enter an authorized PIN below or{" "}
+            <button onClick={logout} className="font-bold underline">
               sign out
             </button>
             .
           </div>
         )}
 
-        {/* 4-digit PIN dots */}
-        <div className="my-6 flex justify-center gap-4">
+        {/* 4-digit PIN boxes */}
+        <div className="my-5 flex justify-center gap-3">
           {[0, 1, 2, 3].map((i) => (
             <div
               key={i}
-              className={`flex h-14 w-14 items-center justify-center rounded-2xl border-2 text-2xl font-bold transition ${
+              className={`flex h-14 w-14 items-center justify-center rounded-[8px] border-2 font-mono-code text-2xl font-bold ${
                 pin.length > i
-                  ? "border-orange-500 bg-orange-500/20 text-white"
-                  : "border-stone-700 bg-stone-950 text-stone-600"
+                  ? "border-[#1F2A44] bg-[#1F2A44] text-[#FBF7F0]"
+                  : "border-[#EADFCF] bg-white text-[#5B6475]"
               }`}
             >
               {pin.length > i ? "•" : ""}
@@ -213,19 +220,19 @@ export function StaffLoginGate({
         </div>
 
         {error && (
-          <div className="mb-4 rounded-xl border border-red-500/40 bg-red-500/15 px-3 py-2 text-center text-sm text-red-200">
+          <div className="mb-4 rounded-[8px] border border-[#1F2A44] bg-white px-3 py-2 text-center text-xs font-bold text-[#1F2A44]">
             {error}
           </div>
         )}
 
         {/* Large Touch Keypad */}
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-3 gap-2.5">
           {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((d) => (
             <button
               key={d}
               type="button"
               onClick={() => pressDigit(d)}
-              className="h-14 rounded-2xl bg-stone-800 text-xl font-bold text-white active:scale-95 hover:bg-stone-700"
+              className="h-13 rounded-[8px] border border-[#EADFCF] bg-white font-heading text-xl text-[#1F2A44] hover:border-[#1F2A44] active:scale-95"
             >
               {d}
             </button>
@@ -233,47 +240,47 @@ export function StaffLoginGate({
           <button
             type="button"
             onClick={() => setPin("")}
-            className="h-14 rounded-2xl bg-stone-800/60 text-xs font-semibold text-stone-400 hover:bg-stone-800"
+            className="h-13 rounded-[8px] border border-[#EADFCF] bg-[#FBF7F0] text-xs font-bold text-[#5B6475] hover:border-[#1F2A44]"
           >
             CLEAR
           </button>
           <button
             type="button"
             onClick={() => pressDigit("0")}
-            className="h-14 rounded-2xl bg-stone-800 text-xl font-bold text-white active:scale-95 hover:bg-stone-700"
+            className="h-13 rounded-[8px] border border-[#EADFCF] bg-white font-heading text-xl text-[#1F2A44] hover:border-[#1F2A44] active:scale-95"
           >
             0
           </button>
           <button
             type="button"
             onClick={() => setPin((p) => p.slice(0, -1))}
-            className="flex h-14 items-center justify-center rounded-2xl bg-stone-800/60 text-stone-300 hover:bg-stone-800"
+            className="flex h-13 items-center justify-center rounded-[8px] border border-[#EADFCF] bg-[#FBF7F0] text-[#1F2A44] hover:border-[#1F2A44]"
           >
             <Delete className="h-5 w-5" />
           </button>
         </div>
 
-        <p className="mt-4 text-center text-xs text-stone-500">
-          Auto-logout after 30 min idle · All actions logged to audit_log
+        <p className="mt-4 text-center text-[11px] text-[#5B6475]">
+          30-min idle auto-logout · All actions recorded in audit_log
         </p>
 
         {demoMode && (
-          <div className="mt-5 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 p-3.5">
-            <div className="flex items-center gap-1.5 text-xs font-semibold text-emerald-300">
-              <ShieldCheck className="h-4 w-4" /> Demo Mode PINs
+          <div className="mt-4 rounded-[12px] border border-[#EADFCF] bg-white p-3.5">
+            <div className="flex items-center gap-1.5 text-xs font-bold text-[#1F2A44]">
+              <ShieldCheck className="h-4 w-4 text-[#F28C28]" /> Demo Mode PINs
             </div>
-            <div className="mt-1.5 grid grid-cols-2 gap-1.5 text-xs text-stone-300">
-              <span>Counter: <strong>1111</strong></span>
-              <span>Cook: <strong>2222</strong></span>
-              <span>Service: <strong>3333</strong></span>
-              <span>Owner: <strong>9999</strong></span>
+            <div className="mt-1.5 grid grid-cols-2 gap-1 font-mono-code text-xs text-[#5B6475]">
+              <span>Counter: <strong className="text-[#1F2A44]">1111</strong></span>
+              <span>Cook: <strong className="text-[#1F2A44]">2222</strong></span>
+              <span>Service: <strong className="text-[#1F2A44]">3333</strong></span>
+              <span>Owner: <strong className="text-[#1F2A44]">9999</strong></span>
             </div>
             <button
               type="button"
               onClick={() => demoSwitchRole(defaultDemoRole)}
-              className="mt-3 w-full rounded-xl bg-emerald-600 py-2.5 text-sm font-semibold text-white hover:bg-emerald-500"
+              className="mt-3 h-10 w-full rounded-[8px] bg-[#F28C28] text-xs font-extrabold text-[#1F2A44] hover:opacity-95"
             >
-              Instant Demo Sign-In ({defaultDemoRole.toUpperCase()})
+              Demo Sign-In ({defaultDemoRole.toUpperCase()})
             </button>
           </div>
         )}

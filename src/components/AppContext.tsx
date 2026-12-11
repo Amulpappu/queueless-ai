@@ -97,7 +97,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       {demoMode && (
         <div
           role="status"
-          className="w-full bg-amber-400 px-4 py-1.5 text-center text-xs font-extrabold tracking-wide text-stone-950 shadow-xs"
+          className="w-full bg-[#1F2A44] px-4 py-1 text-center text-[11px] font-bold tracking-wider text-[#FBF7F0]"
         >
           DEMO MODE · simulated data
         </div>

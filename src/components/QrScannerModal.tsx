@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import jsQR from "jsqr";
-import { Camera, KeyRound, MapPin, ShieldAlert, X, CheckCircle2 } from "lucide-react";
+import { Camera, KeyRound, MapPin, ShieldAlert, X } from "lucide-react";
 import { useApp } from "@/components/AppContext";
 import { t } from "@/lib/i18n";
 
@@ -45,7 +45,6 @@ export function QrScannerModal({
     if (initialQrCode) setCodeInput(initialQrCode);
   }, [initialQrCode]);
 
-  // Request optional browser geolocation (if denied, don't block; QR check still applies)
   useEffect(() => {
     if (!open) return;
     if (typeof navigator === "undefined" || !navigator.geolocation) {
@@ -71,7 +70,6 @@ export function QrScannerModal({
     );
   }, [open]);
 
-  // Camera QR scanning loop
   useEffect(() => {
     if (!open || tab !== "camera") return;
 
@@ -142,7 +140,6 @@ export function QrScannerModal({
     setSubmitting(true);
     setError(null);
     try {
-      // In Demo Mode, if user isn't physically at Rathinam campus, we send null unless testing outside-café
       const sendLat = simulateOutside ? cafeLat + 0.005 : geo.lat;
       const sendLng = simulateOutside ? cafeLng + 0.005 : geo.lng;
 
@@ -170,28 +167,29 @@ export function QrScannerModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-3 sm:items-center">
-      <div className="w-full max-w-md rounded-3xl bg-white p-5 shadow-2xl">
-        <div className="flex items-center justify-between">
-          <h2 className="text-lg font-bold text-stone-900">{copy.scanToOrder}</h2>
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-[#1F2A44]/60 p-3 sm:items-center">
+      <div className="w-full max-w-md rounded-[12px] border border-[#EADFCF] bg-[#FBF7F0] p-5 text-[#1F2A44]">
+        <div className="flex items-center justify-between border-b border-[#EADFCF] pb-3">
+          <h2 className="font-heading text-lg text-[#1F2A44]">{copy.scanToOrder}</h2>
           <button
             onClick={onClose}
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-stone-100 text-stone-600 hover:bg-stone-200"
+            className="flex h-9 w-9 items-center justify-center rounded-[8px] border border-[#EADFCF] bg-white text-[#5B6475]"
             aria-label="Close"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        <p className="mt-1.5 text-sm text-stone-600">{copy.scanQrDesc}</p>
+        <p className="mt-2.5 text-xs text-[#5B6475]">{copy.scanQrDesc}</p>
 
-        {/* Mode tabs */}
-        <div className="mt-4 grid grid-cols-2 gap-2 rounded-2xl bg-stone-100 p-1">
+        <div className="mt-4 grid grid-cols-2 gap-2">
           <button
             type="button"
             onClick={() => setTab("camera")}
-            className={`flex items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-semibold transition ${
-              tab === "camera" ? "bg-white text-orange-600 shadow-sm" : "text-stone-600"
+            className={`flex h-10 items-center justify-center gap-1.5 rounded-[8px] border text-xs font-bold ${
+              tab === "camera"
+                ? "border-[#1F2A44] bg-[#1F2A44] text-[#FBF7F0]"
+                : "border-[#EADFCF] bg-white text-[#5B6475]"
             }`}
           >
             <Camera className="h-4 w-4" /> Scan QR
@@ -199,8 +197,10 @@ export function QrScannerModal({
           <button
             type="button"
             onClick={() => setTab("code")}
-            className={`flex items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-semibold transition ${
-              tab === "code" ? "bg-white text-orange-600 shadow-sm" : "text-stone-600"
+            className={`flex h-10 items-center justify-center gap-1.5 rounded-[8px] border text-xs font-bold ${
+              tab === "code"
+                ? "border-[#1F2A44] bg-[#1F2A44] text-[#FBF7F0]"
+                : "border-[#EADFCF] bg-white text-[#5B6475]"
             }`}
           >
             <KeyRound className="h-4 w-4" /> 6-Digit / Paste QR
@@ -208,54 +208,56 @@ export function QrScannerModal({
         </div>
 
         {tab === "camera" ? (
-          <div className="mt-4 overflow-hidden rounded-2xl bg-stone-950">
-            <video ref={videoRef} className="h-60 w-full object-cover" playsInline muted />
+          <div className="mt-4 overflow-hidden rounded-[12px] bg-[#1F2A44]">
+            <video ref={videoRef} className="h-56 w-full object-cover" playsInline muted />
             <canvas ref={canvasRef} className="hidden" />
-            <p className="py-2 text-center text-xs text-stone-300">
+            <p className="py-2 text-center text-xs text-[#EADFCF]">
               Point camera at the rotating QR screen at Rathinam Café
             </p>
           </div>
         ) : (
           <div className="mt-4 space-y-3">
-            <label className="block text-xs font-semibold uppercase tracking-wide text-stone-500">
+            <label className="block text-xs font-bold uppercase tracking-wide text-[#5B6475]">
               {copy.backupCode} or QR Payload
             </label>
             <input
               type="text"
               value={codeInput}
               onChange={(e) => setCodeInput(e.target.value)}
-              placeholder="e.g. 482910 or QLAI-..."
-              className="w-full rounded-2xl border border-stone-300 px-4 py-3.5 text-center font-mono text-lg font-bold tracking-widest text-stone-900 focus:border-orange-500 focus:outline-none"
+              placeholder="e.g. 482910"
+              className="w-full rounded-[8px] border border-[#EADFCF] bg-white px-4 py-3 text-center font-mono-code text-lg font-bold tracking-widest text-[#1F2A44] focus:border-[#1F2A44] focus:outline-none"
             />
             <button
               type="button"
               disabled={submitting}
               onClick={() => submitUnlock()}
-              className="w-full rounded-2xl bg-orange-600 py-3.5 text-base font-bold text-white shadow-sm hover:bg-orange-500 disabled:opacity-50"
+              className="h-12 w-full rounded-[8px] bg-[#F28C28] text-sm font-extrabold text-[#1F2A44] hover:opacity-95 disabled:opacity-50"
             >
               {submitting ? "Verifying..." : copy.unlockOrderMode}
             </button>
           </div>
         )}
 
-        {/* Geolocation status */}
-        <div className="mt-3 flex items-center gap-2 rounded-xl bg-stone-50 px-3 py-2 text-xs text-stone-600">
-          <MapPin className="h-4 w-4 shrink-0 text-orange-500" />
-          <span>{demoMode && !simulateOutside ? "Demo Mode: Simulated at Rathinam Café (0m)" : geo.status}</span>
+        <div className="mt-3 flex items-center gap-2 rounded-[8px] border border-[#EADFCF] bg-white px-3 py-2 text-xs text-[#5B6475]">
+          <MapPin className="h-4 w-4 shrink-0 text-[#1F2A44]" />
+          <span>
+            {demoMode && !simulateOutside
+              ? "Demo Mode: Simulated at Rathinam Café (0m)"
+              : geo.status}
+          </span>
         </div>
 
-        {/* Cheat-case tester in Demo Mode */}
         {demoMode && (
-          <div className="mt-3 rounded-2xl border border-stone-200 bg-stone-50 p-3 text-xs">
-            <div className="font-semibold text-stone-700">Security / Anti-Cheat Demo Controls:</div>
+          <div className="mt-3 rounded-[12px] border border-[#EADFCF] bg-white p-3 text-xs">
+            <div className="font-bold text-[#1F2A44]">Anti-Cheat Demo Controls</div>
             <div className="mt-2 flex flex-wrap gap-2">
               <button
                 type="button"
                 onClick={() => setSimulateOutside((v) => !v)}
-                className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 font-semibold ${
+                className={`inline-flex items-center gap-1 rounded-[8px] border px-2.5 py-1.5 font-bold ${
                   simulateOutside
-                    ? "bg-red-100 text-red-700"
-                    : "bg-white text-stone-700 ring-1 ring-stone-200"
+                    ? "border-[#1F2A44] bg-[#1F2A44] text-[#FBF7F0]"
+                    : "border-[#EADFCF] bg-[#FBF7F0] text-[#1F2A44]"
                 }`}
               >
                 <ShieldAlert className="h-3.5 w-3.5" />
@@ -264,28 +266,27 @@ export function QrScannerModal({
               <button
                 type="button"
                 onClick={() => submitUnlock("QLAI-10000-expiredoldphoto00000000000000000000")}
-                className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1.5 font-semibold text-stone-700 ring-1 ring-stone-200 hover:bg-stone-100"
+                className="rounded-[8px] border border-[#EADFCF] bg-[#FBF7F0] px-2.5 py-1.5 font-bold text-[#1F2A44]"
               >
                 Test Old QR Photo
               </button>
             </div>
-            <p className="mt-2 text-[11px] text-stone-500">
-              Tip: Open <code className="font-mono">/qr-display</code> or <code className="font-mono">/counter</code> in another tab to read the live 6-digit backup code!
+            <p className="mt-2 text-[11px] text-[#5B6475]">
+              Open <span className="font-mono-code">/staff</span> in another tab to read the live 6-digit code.
             </p>
           </div>
         )}
 
         {error && (
-          <div className="mt-3 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
-            <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
+          <div className="mt-3 flex items-start gap-2 rounded-[8px] border border-[#1F2A44] bg-white p-3 text-xs font-bold text-[#1F2A44]">
+            <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#F28C28]" />
             <span>{error}</span>
           </div>
         )}
 
-        <div className="mt-3 flex items-center gap-1.5 text-[11px] text-stone-400">
-          <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
+        <p className="mt-3 text-[11px] text-[#5B6475]">
           10-min single-order session · Max 5 attempts/min · Revoked right after payment
-        </div>
+        </p>
       </div>
     </div>
   );

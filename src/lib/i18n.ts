@@ -55,11 +55,12 @@ export const TRANSLATIONS = {
       bakery: "Bakery",
     } as Record<"all" | MenuCategory, string>,
     rushLabels: {
-      LOW: "LOW",
-      MEDIUM: "MEDIUM",
-      HIGH: "HIGH",
-      VERY_HIGH: "VERY HIGH",
+      LOW: "Quiet",
+      MEDIUM: "Moderate",
+      HIGH: "Busy",
+      VERY_HIGH: "Very busy",
     } as Record<RushLevel, string>,
+    readyIn2Min: "Ready in 2 min",
   },
   ta: {
     appName: "QueueLess AI",
@@ -115,11 +116,12 @@ export const TRANSLATIONS = {
       bakery: "பேக்கரி",
     } as Record<"all" | MenuCategory, string>,
     rushLabels: {
-      LOW: "குறைவு (LOW)",
-      MEDIUM: "மிதமானது (MEDIUM)",
-      HIGH: "அதிகம் (HIGH)",
-      VERY_HIGH: "மிக அதிகம் (VERY HIGH)",
+      LOW: "அமைதி",
+      MEDIUM: "மிதமானது",
+      HIGH: "கூட்டம்",
+      VERY_HIGH: "மிக அதிகம்",
     } as Record<RushLevel, string>,
+    readyIn2Min: "2 நிமிடத்தில் தயார்",
   },
 } as const;
 

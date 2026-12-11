@@ -64,7 +64,7 @@ export function RazorpayTestModal({
         });
         await onVerified(data.order);
       } else {
-        setMessage({ type: "ok", text: "Payment verified by server!" });
+        setMessage({ type: "ok", text: "Payment verified by server." });
         await onVerified(data.order);
         onClose();
       }
@@ -76,41 +76,39 @@ export function RazorpayTestModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-3 sm:items-center">
-      <div className="w-full max-w-md rounded-3xl bg-white p-5 shadow-2xl">
-        <div className="flex items-center justify-between">
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-[#1F2A44]/60 p-3 sm:items-center">
+      <div className="w-full max-w-md rounded-[12px] border border-[#EADFCF] bg-[#FBF7F0] p-5 text-[#1F2A44]">
+        <div className="flex items-center justify-between border-b border-[#EADFCF] pb-3">
           <div>
-            <span className="rounded-full bg-indigo-100 px-2.5 py-0.5 text-xs font-bold text-indigo-700">
-              RAZORPAY TEST MODE · UPI
-            </span>
-            <h2 className="mt-1 text-lg font-bold text-stone-900">
-              Pay ₹{order.total_amount}
-            </h2>
+            <div className="text-[11px] font-bold uppercase tracking-wider text-[#5B6475]">
+              Razorpay Test Mode · UPI
+            </div>
+            <h2 className="font-heading text-2xl text-[#1F2A44]">Pay ₹{order.total_amount}</h2>
           </div>
           <button
             onClick={onClose}
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-stone-100 text-stone-600"
+            className="flex h-9 w-9 items-center justify-center rounded-[8px] border border-[#EADFCF] bg-white text-[#5B6475]"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="mt-3 rounded-2xl bg-stone-50 p-3.5 text-sm">
-          <div className="flex justify-between text-stone-600">
-            <span>Order ID (Idempotent)</span>
-            <span className="font-mono text-xs">{order.id}</span>
+        <div className="mt-3 space-y-1.5 rounded-[8px] border border-[#EADFCF] bg-white p-3.5 text-xs">
+          <div className="flex justify-between">
+            <span className="text-[#5B6475]">Order ID (Idempotent)</span>
+            <span className="font-mono-code font-bold">{order.id}</span>
           </div>
-          <div className="mt-1 flex justify-between text-stone-600">
-            <span>Razorpay Order</span>
-            <span className="font-mono text-xs">{razorpay.razorpayOrderId}</span>
+          <div className="flex justify-between">
+            <span className="text-[#5B6475]">Razorpay Order</span>
+            <span className="font-mono-code font-bold">{razorpay.razorpayOrderId}</span>
           </div>
-          <div className="mt-1 flex justify-between text-stone-600">
-            <span>Stock Hold</span>
-            <span className="font-semibold text-emerald-700">Reserved for 10 min</span>
+          <div className="flex justify-between">
+            <span className="text-[#5B6475]">Stock Hold</span>
+            <span className="font-bold text-[#1F2A44]">Reserved 10 min</span>
           </div>
-          <div className="mt-1 flex justify-between text-stone-600">
-            <span>Session Timer</span>
-            <span className="font-semibold text-indigo-700">Paused during payment</span>
+          <div className="flex justify-between">
+            <span className="text-[#5B6475]">Session Timer</span>
+            <span className="font-bold text-[#1F2A44]">Paused during payment</span>
           </div>
         </div>
 
@@ -118,53 +116,44 @@ export function RazorpayTestModal({
           type="button"
           disabled={busy}
           onClick={() => verifyPayment()}
-          className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-indigo-600 py-3.5 text-base font-bold text-white shadow-sm hover:bg-indigo-500 disabled:opacity-50"
+          className="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-[8px] bg-[#F28C28] text-sm font-extrabold text-[#1F2A44] hover:opacity-95 disabled:opacity-50"
         >
-          <Smartphone className="h-5 w-5" />
+          <Smartphone className="h-4 w-4" />
           {busy ? "Verifying with Server..." : `Complete UPI Test Payment (₹${order.total_amount})`}
         </button>
 
-        {/* Anti-cheat & edge-case demo triggers */}
         <div className="mt-3 grid grid-cols-2 gap-2">
           <button
             type="button"
             disabled={busy}
             onClick={() => verifyPayment({ simulateDelayed: true })}
-            className="flex items-center justify-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2.5 text-xs font-semibold text-amber-800 hover:bg-amber-100"
+            className="flex h-10 items-center justify-center gap-1.5 rounded-[8px] border border-[#EADFCF] bg-white px-3 text-xs font-bold text-[#1F2A44] hover:border-[#1F2A44]"
           >
-            <Clock className="h-3.5 w-3.5" /> Simulate Delayed Bank
+            <Clock className="h-3.5 w-3.5" /> Delayed Bank
           </button>
           <button
             type="button"
             disabled={busy}
             onClick={() => verifyPayment({ tamperSignature: true })}
-            className="flex items-center justify-center gap-1.5 rounded-xl border border-red-300 bg-red-50 px-3 py-2.5 text-xs font-semibold text-red-700 hover:bg-red-100"
+            className="flex h-10 items-center justify-center gap-1.5 rounded-[8px] border border-[#EADFCF] bg-white px-3 text-xs font-bold text-[#1F2A44] hover:border-[#1F2A44]"
           >
-            <ShieldAlert className="h-3.5 w-3.5" /> Test Fake Screenshot
+            <ShieldAlert className="h-3.5 w-3.5" /> Fake Screenshot
           </button>
         </div>
 
         {message && (
-          <div
-            className={`mt-3 flex items-start gap-2 rounded-xl p-3 text-xs font-medium ${
-              message.type === "error"
-                ? "bg-red-50 text-red-700"
-                : message.type === "warn"
-                ? "bg-amber-50 text-amber-800"
-                : "bg-emerald-50 text-emerald-700"
-            }`}
-          >
+          <div className="mt-3 flex items-start gap-2 rounded-[8px] border border-[#1F2A44] bg-white p-3 text-xs font-bold text-[#1F2A44]">
             {message.type === "ok" ? (
-              <CheckCircle2 className="h-4 w-4 shrink-0" />
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#1F2A44]" />
             ) : (
-              <ShieldAlert className="h-4 w-4 shrink-0" />
+              <ShieldAlert className="h-4 w-4 shrink-0 text-[#F28C28]" />
             )}
             <span>{message.text}</span>
           </div>
         )}
 
-        <p className="mt-3 text-center text-[11px] text-stone-400">
-          Kitchen ONLY receives your order after server-side HMAC signature confirmation.
+        <p className="mt-3 text-center text-[11px] text-[#5B6475]">
+          Kitchen only receives your order after server HMAC verification.
         </p>
       </div>
     </div>
