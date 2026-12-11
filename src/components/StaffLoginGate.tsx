@@ -23,6 +23,8 @@ export function StaffLoginGate({
 }: StaffLoginGateProps) {
   const { user, loadingAuth, demoMode, refreshAuth, demoSwitchRole, logout } = useApp();
   const [pin, setPin] = useState("");
+  const [newPin, setNewPin] = useState("");
+  const [confirmPin, setConfirmPin] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -35,6 +37,97 @@ export function StaffLoginGate({
   }
 
   if (user && allowedRoles.includes(user.role)) {
+    // Force first-login PIN change for newly seeded production staff accounts
+    if (user.must_change_pin) {
+      async function handlePinChange(e: React.FormEvent) {
+        e.preventDefault();
+        setError(null);
+        if (!/^\d{4}$/.test(newPin)) {
+          setError("New PIN must be exactly 4 digits.");
+          return;
+        }
+        if (newPin !== confirmPin) {
+          setError("PINs do not match.");
+          return;
+        }
+        setSubmitting(true);
+        try {
+          const res = await fetch("/api/auth/change-pin", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ newPin }),
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            setError(data.error || "Could not update PIN.");
+          } else {
+            setNewPin("");
+            setConfirmPin("");
+            await refreshAuth();
+          }
+        } catch {
+          setError("Network error. Please retry.");
+        } finally {
+          setSubmitting(false);
+        }
+      }
+
+      return (
+        <div className="flex min-h-screen flex-col items-center justify-center bg-stone-950 px-4 py-8 text-stone-100">
+          <form
+            onSubmit={handlePinChange}
+            className="w-full max-w-md space-y-4 rounded-3xl border border-stone-800 bg-stone-900 p-6 shadow-2xl"
+          >
+            <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/20 px-3 py-1 text-xs font-bold text-amber-300">
+              <Lock className="h-3.5 w-3.5" /> First Login · PIN Change Required
+            </span>
+            <h1 className="text-2xl font-bold text-white">Set Your Personal 4-Digit PIN</h1>
+            <p className="text-sm text-stone-400">
+              Welcome, <strong>{user.full_name}</strong>. Replace your one-time temporary PIN with a private 4-digit PIN before continuing.
+            </p>
+            <div>
+              <label className="block text-xs font-semibold text-stone-300">New 4-Digit PIN</label>
+              <input
+                required
+                type="password"
+                inputMode="numeric"
+                maxLength={4}
+                value={newPin}
+                onChange={(e) => setNewPin(e.target.value.replace(/\D/g, ""))}
+                placeholder="••••"
+                className="mt-1 w-full rounded-2xl border border-stone-700 bg-stone-950 px-4 py-3 text-center font-mono text-2xl tracking-[0.5em] text-white focus:border-orange-500 focus:outline-none"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-stone-300">Confirm New PIN</label>
+              <input
+                required
+                type="password"
+                inputMode="numeric"
+                maxLength={4}
+                value={confirmPin}
+                onChange={(e) => setConfirmPin(e.target.value.replace(/\D/g, ""))}
+                placeholder="••••"
+                className="mt-1 w-full rounded-2xl border border-stone-700 bg-stone-950 px-4 py-3 text-center font-mono text-2xl tracking-[0.5em] text-white focus:border-orange-500 focus:outline-none"
+              />
+            </div>
+            {error && (
+              <div className="rounded-xl border border-red-500/40 bg-red-500/15 px-3 py-2 text-center text-sm text-red-200">
+                {error}
+              </div>
+            )}
+            <button
+              type="submit"
+              disabled={submitting || newPin.length !== 4 || confirmPin.length !== 4}
+              className="w-full rounded-2xl bg-orange-600 py-3.5 text-sm font-bold text-white hover:bg-orange-500 disabled:opacity-50"
+            >
+              {submitting ? "Saving PIN..." : "Save PIN & Continue"}
+            </button>
+          </form>
+        </div>
+      );
+    }
+
     return <>{children}</>;
   }
 

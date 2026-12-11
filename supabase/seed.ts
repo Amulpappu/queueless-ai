@@ -4,6 +4,7 @@
  * Reads ./data/*.csv, seeds menu (15 items), staff/customer accounts (hashed PINs),
  * café device registration, and 2 weeks of simulated orders.
  */
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import bcrypt from "bcryptjs";
@@ -143,10 +144,27 @@ async function main() {
     if (data) menuMap.set(item.id, data.id);
   }
 
-  // 6. Seed Accounts (one per role, staff PINs bcrypt-hashed)
+  // 6. Seed Accounts (one per role; staff get random one-time 4-digit PINs, forced change on first login)
   const profileMap = new Map<string, string>();
+  const reservedDemoPins = new Set(["1111", "2222", "3333", "9999"]);
+  const usedPins = new Set<string>(reservedDemoPins);
+  const generatedStaffPins: Array<{ role: string; fullName: string; pin: string }> = [];
+
   for (const p of INITIAL_PROFILES) {
-    const pin_hash = p.pin ? await bcrypt.hash(p.pin, 10) : null;
+    let pin_hash: string | null = null;
+    let must_change_pin = false;
+
+    if (p.role !== "customer") {
+      let randomPin = "";
+      do {
+        randomPin = String(crypto.randomInt(1000, 10000));
+      } while (usedPins.has(randomPin));
+      usedPins.add(randomPin);
+      pin_hash = await bcrypt.hash(randomPin, 10);
+      must_change_pin = true;
+      generatedStaffPins.push({ role: p.role, fullName: p.full_name, pin: randomPin });
+    }
+
     const { data, error } = await supabase
       .from("profiles")
       .upsert(
@@ -156,6 +174,7 @@ async function main() {
           roll_number: p.roll_number,
           email: p.email,
           pin_hash,
+          must_change_pin,
           is_active: p.is_active,
           monthly_budget: p.monthly_budget,
         },
@@ -167,6 +186,15 @@ async function main() {
     if (error) console.warn("Profile seed note:", p.full_name, error.message);
     if (data) profileMap.set(p.id, data.id);
   }
+
+  console.log("\n=================================================================");
+  console.log("ONE-TIME GENERATED STAFF PINs (printed once, never committed):");
+  console.log("Each staff member will be forced to change their PIN on 1st login.");
+  console.log("=================================================================");
+  for (const entry of generatedStaffPins) {
+    console.log(`  ${entry.role.toUpperCase().padEnd(8)} | ${entry.fullName.padEnd(28)} | PIN: ${entry.pin}`);
+  }
+  console.log("=================================================================\n");
 
   // 7. Seed Café Device
   await supabase.from("cafe_devices").upsert(

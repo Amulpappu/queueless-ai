@@ -27,6 +27,7 @@ export interface Profile {
   roll_number: string | null;
   email: string | null;
   is_active: boolean;
+  must_change_pin?: boolean;
   monthly_budget: number | null;
   token_version: number;
   last_active_at: string;

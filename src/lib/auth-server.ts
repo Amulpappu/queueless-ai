@@ -7,6 +7,7 @@ import {
   type AuthTokenPayload,
 } from "@/lib/security";
 import { getStore } from "@/lib/store";
+import { getSupabaseAdmin, isSupabaseConfigured } from "@/lib/supabase";
 import type { Profile, UserRole } from "@/types";
 
 export async function getAuthenticatedUser(): Promise<{
@@ -17,6 +18,40 @@ export async function getAuthenticatedUser(): Promise<{
   const raw = cookieStore.get(SESSION_COOKIE_NAME)?.value;
   const payload = verifyAuthToken(raw);
   if (!payload) return null;
+
+  // When real Supabase is configured, verify staff/customer profile against Supabase DB
+  if (isSupabaseConfigured()) {
+    const admin = getSupabaseAdmin();
+    if (admin) {
+      const { data: row } = await admin
+        .from("profiles")
+        .select(
+          "id, role, full_name, roll_number, email, is_active, must_change_pin, monthly_budget, token_version, last_active_at, created_at"
+        )
+        .eq("id", payload.userId)
+        .single();
+
+      if (row) {
+        if (!row.is_active || row.token_version !== payload.tokenVersion) return null;
+        return {
+          user: {
+            id: row.id,
+            role: row.role,
+            full_name: row.full_name,
+            roll_number: row.roll_number,
+            email: row.email,
+            is_active: row.is_active,
+            must_change_pin: Boolean(row.must_change_pin),
+            monthly_budget: row.monthly_budget,
+            token_version: row.token_version,
+            last_active_at: row.last_active_at,
+            created_at: row.created_at,
+          },
+          payload,
+        };
+      }
+    }
+  }
 
   const store = getStore();
   const profile = store.profiles.find((p) => p.id === payload.userId);
@@ -32,6 +67,7 @@ export async function getAuthenticatedUser(): Promise<{
     roll_number: profile.roll_number,
     email: profile.email,
     is_active: profile.is_active,
+    must_change_pin: Boolean(profile.must_change_pin),
     monthly_budget: profile.monthly_budget,
     token_version: profile.token_version,
     last_active_at: profile.last_active_at,

@@ -20,6 +20,7 @@ CREATE TABLE IF NOT EXISTS public.profiles (
   roll_number TEXT UNIQUE,
   email TEXT,
   pin_hash TEXT, -- 4-digit PIN bcrypt hash (staff only, never exposed to client)
+  must_change_pin BOOLEAN NOT NULL DEFAULT false,
   is_active BOOLEAN NOT NULL DEFAULT true,
   monthly_budget NUMERIC(10, 2),
   token_version INT NOT NULL DEFAULT 1,

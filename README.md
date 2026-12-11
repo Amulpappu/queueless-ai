@@ -45,11 +45,13 @@ cp .env.local.example .env.local
   1. Create a Supabase project and run the SQL migrations in order:
      - `supabase/migrations/001_initial_schema.sql`
      - `supabase/migrations/002_rls_policies.sql`
+     - `supabase/migrations/003_staff_pin_rotation.sql`
   2. Fill in `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `QR_HMAC_SECRET`, `SESSION_SIGNING_SECRET`, and Razorpay Test keys in `.env.local`.
-  3. Seed the database (15 menu items, CSV tables, demo accounts, 2-week simulated orders):
+  3. Seed the database (15 menu items, CSV tables, demo accounts with random one-time staff PINs printed once to your terminal, and 2-week simulated orders):
      ```bash
      npm run seed
      ```
+     Each staff member is forced to change their one-time PIN on first login. Demo PINs never work when Supabase keys are configured.
 
 > **Production Email OTP Note**: Supabase's built-in email service is strictly rate-limited (intended for development only). Before going live at Rathinam Technical Campus, configure a custom SMTP provider (such as **Resend** or SendGrid) in **Supabase Dashboard → Authentication → SMTP Settings** so all student OTP emails deliver reliably.
 
@@ -63,17 +65,19 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ## Demo Logins per Role
 
-| Role | Route | Demo Login / 4-Digit PIN |
+> **Security Note**: Demo PINs are shown on the demo login screen **only in Demo Mode** (when Supabase keys are not set). In production (with real Supabase keys), `npm run seed` generates random 4-digit PINs printed once to the terminal and forces every staff member to set a new personal PIN on first login.
+
+| Role | Route | Access |
 | --- | --- | --- |
 | **Customer (Student)** | `/` | Click **Sign In** → Instant Demo Sign-In (`Karthik`, `RTC2026BCY077`) or test Roll No + Email OTP |
-| **Counter (Cash POS)** | `/counter` | PIN **`1111`** (or Instant Demo button) |
-| **Cook (Kitchen)** | `/kitchen` | PIN **`2222`** (or Instant Demo button) |
-| **Service Desk** | `/service` | PIN **`3333`** (or Instant Demo button) |
-| **Owner + AI Insights** | `/owner` | PIN **`9999`** (or Instant Demo button) |
-| **Rotating QR Screen** | `/qr-display` | Any Staff/Owner PIN (`1111` / `9999`) |
-| **TV Token Board** | `/board` | Any Staff/Owner PIN (`3333` / `9999`) |
+| **Counter (Cash POS)** | `/counter` | Counter staff PIN (demo PIN shown on login screen in Demo Mode only) |
+| **Cook (Kitchen)** | `/kitchen` | Cook staff PIN (demo PIN shown on login screen in Demo Mode only) |
+| **Service Desk** | `/service` | Service staff PIN (demo PIN shown on login screen in Demo Mode only) |
+| **Owner + AI Insights** | `/owner` | Owner PIN (demo PIN shown on login screen in Demo Mode only) |
+| **Rotating QR Screen** | `/qr-display` | Any Staff/Owner PIN |
+| **TV Token Board** | `/board` | Any Staff/Owner PIN |
 
-> **After-Hours Demo Tip**: Café hours are `08:30–18:00` IST (Mon–Sat, excluding holidays in `data/college_calendar.csv`). If you are demoing after 6:00 PM IST or on a holiday, sign in to `/owner` (`9999`) → **Café Hours & GPS** → enable **Force Café OPEN**.
+> **After-Hours Demo Tip**: Café hours are `08:30–18:00` IST (Mon–Sat, excluding holidays in `data/college_calendar.csv`). When closed, the Rush Meter displays `CLOSED · opens 08:30`. If you are demoing after 6:00 PM IST or on a holiday, sign in to `/owner` → **Café Hours & GPS** → enable **Force Café OPEN**.
 
 ---
 

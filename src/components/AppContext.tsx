@@ -94,6 +94,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         logout,
       }}
     >
+      {demoMode && (
+        <div
+          role="status"
+          className="w-full bg-amber-400 px-4 py-1.5 text-center text-xs font-extrabold tracking-wide text-stone-950 shadow-xs"
+        >
+          DEMO MODE · simulated data
+        </div>
+      )}
       {children}
     </AppContext.Provider>
   );

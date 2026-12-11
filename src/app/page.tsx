@@ -509,28 +509,40 @@ export default function CustomerAppPage() {
             </p>
           )}
 
-          {/* Live Rush Meter (explicit WORD + ~N min wait) */}
+          {/* Live Rush Meter (shows CLOSED · opens <time> when closed; rush level + wait ONLY when open) */}
           <div className="mt-3 flex items-center justify-between rounded-2xl bg-stone-50 p-3">
             <div>
               <div className="text-[11px] font-semibold uppercase tracking-wide text-stone-500">
                 {copy.rushMeter}
               </div>
-              <div className="mt-1 flex items-center gap-2">
-                <span
-                  className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-0.5 text-xs font-extrabold ${
-                    RUSH_STYLES[statusData?.rushMeter.level || "LOW"]
-                  }`}
-                >
-                  <Flame className="h-3.5 w-3.5" />
-                  {copy.rushLabels[statusData?.rushMeter.level || "LOW"]}
-                </span>
-                <span className="text-sm font-bold text-stone-800">
-                  ~{statusData?.rushMeter.waitMin ?? 4} {copy.min} wait
-                </span>
-              </div>
-              <p className="mt-1 text-[11px] text-stone-500">
-                {statusData?.rushMeter.reason || "Normal campus hours"}
-              </p>
+              {statusData && !statusData.openStatus.isOpen ? (
+                <div className="mt-1">
+                  <span className="inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-red-100 px-2.5 py-1 text-xs font-extrabold text-red-900">
+                    {lang === "ta"
+                      ? `மூடப்பட்டுள்ளது · ${statusData.openStatus.opensAt}-க்கு திறக்கும்`
+                      : `CLOSED · opens ${statusData.openStatus.opensAt}`}
+                  </span>
+                </div>
+              ) : (
+                <>
+                  <div className="mt-1 flex items-center gap-2">
+                    <span
+                      className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-0.5 text-xs font-extrabold ${
+                        RUSH_STYLES[statusData?.rushMeter.level || "LOW"]
+                      }`}
+                    >
+                      <Flame className="h-3.5 w-3.5" />
+                      {copy.rushLabels[statusData?.rushMeter.level || "LOW"]}
+                    </span>
+                    <span className="text-sm font-bold text-stone-800">
+                      ~{statusData?.rushMeter.waitMin ?? 4} {copy.min} wait
+                    </span>
+                  </div>
+                  <p className="mt-1 text-[11px] text-stone-500">
+                    {statusData?.rushMeter.reason || "Normal campus hours"}
+                  </p>
+                </>
+              )}
             </div>
             <button
               type="button"

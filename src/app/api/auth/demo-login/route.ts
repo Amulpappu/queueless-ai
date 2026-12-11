@@ -2,12 +2,19 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { attachSessionCookie } from "@/lib/auth-server";
 import { addAuditLog, getStore } from "@/lib/store";
+import { isSupabaseConfigured } from "@/lib/supabase";
 
 const demoSchema = z.object({
   role: z.enum(["customer", "counter", "cook", "service", "owner"]),
 });
 
 export async function POST(req: Request) {
+  if (isSupabaseConfigured()) {
+    return NextResponse.json(
+      { error: "Demo login is disabled when Supabase is configured." },
+      { status: 403 }
+    );
+  }
   try {
     const body = await req.json();
     const parsed = demoSchema.safeParse(body);
