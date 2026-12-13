@@ -4,6 +4,7 @@ import {
   ArrowLeft,
   Banknote,
   BarChart3,
+  CalendarClock,
   ChefHat,
   Lock,
   Monitor,
@@ -25,6 +26,13 @@ const PORTALS = [
     role: "Cook / Owner",
     desc: "Paid orders oldest first, item batch totals, express lane, and offline queue sync.",
     icon: ChefHat,
+  },
+  {
+    href: "/prep-forecast",
+    title: "Prep Forecast",
+    role: "Cook / Staff / Owner",
+    desc: "4-week average prep quantities per rush slot, top 5 next-rush items, and weekly chart.",
+    icon: CalendarClock,
   },
   {
     href: "/counter",

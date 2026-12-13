@@ -220,6 +220,8 @@ async function main() {
           customer_name: o.customer_name,
           customer_roll_number: o.customer_roll_number,
           token_date: o.token_date,
+          order_day_of_week: o.order_day_of_week || null,
+          rush_slot: o.rush_slot || null,
           token_number: o.token_number,
           token_display: o.token_display,
           pickup_code: o.pickup_code,

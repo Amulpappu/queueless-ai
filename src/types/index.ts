@@ -4,6 +4,22 @@ export type Language = "en" | "ta";
 
 export type RushLevel = "LOW" | "MEDIUM" | "HIGH" | "VERY_HIGH";
 
+export type RushSlotKey =
+  | "break_1030"
+  | "lunch_1130"
+  | "break_1445"
+  | "after_college_1630"
+  | "other";
+
+export type DayOfWeekName =
+  | "Sunday"
+  | "Monday"
+  | "Tuesday"
+  | "Wednesday"
+  | "Thursday"
+  | "Friday"
+  | "Saturday";
+
 export type MenuCategory = "beverages" | "snacks" | "breakfast" | "meals" | "bakery";
 
 export type PaymentMethod = "upi_razorpay" | "cash";
@@ -94,6 +110,8 @@ export interface Order {
   customer_roll_number: string | null;
   session_id: string | null;
   token_date: string;
+  order_day_of_week?: DayOfWeekName;
+  rush_slot?: RushSlotKey;
   token_number: number;
   token_display: string;
   pickup_code: string;

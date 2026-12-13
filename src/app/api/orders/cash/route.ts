@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireRoles } from "@/lib/auth-server";
 import { predictWaitTimeMinutes } from "@/lib/ai-engine";
+import { classifyOrderSlotAndDay } from "@/lib/prep-forecast";
 import {
   addAuditLog,
   allocateDailyToken,
@@ -76,6 +77,7 @@ export async function POST(req: Request) {
 
     const waitInfo = predictWaitTimeMinutes(store.orders, store.cafeConfig.kitchen_capacity, prepWork);
     const { tokenDate, tokenNumber, tokenDisplay } = allocateDailyToken(store);
+    const { dayOfWeek, rushSlot } = classifyOrderSlotAndDay();
     const totalQty = orderItems.reduce((s, i) => s + i.quantity, 0);
 
     const newOrder: Order = {
@@ -86,6 +88,8 @@ export async function POST(req: Request) {
       customer_roll_number: parsed.data.customerRollNumber?.trim().toUpperCase() || null,
       session_id: null,
       token_date: tokenDate,
+      order_day_of_week: dayOfWeek,
+      rush_slot: rushSlot,
       token_number: tokenNumber,
       token_display: parsed.data.offlineSlipToken || tokenDisplay,
       pickup_code: generateUniquePickupCode(store),

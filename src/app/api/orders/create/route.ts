@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireRoles } from "@/lib/auth-server";
 import { evaluateCafeOpenStatus, predictWaitTimeMinutes } from "@/lib/ai-engine";
+import { classifyOrderSlotAndDay } from "@/lib/prep-forecast";
 import { haversineMeters, signDemoRazorpayPayment } from "@/lib/security";
 import {
   allocateDailyToken,
@@ -187,6 +188,7 @@ export async function POST(req: Request) {
       orderPrepWork
     );
     const { tokenDate, tokenNumber, tokenDisplay } = allocateDailyToken(store);
+    const { dayOfWeek, rushSlot } = classifyOrderSlotAndDay();
     const razorpayOrderId = await createRazorpayOrder(orderId, Math.round(subtotal * 100));
 
     const newOrder: Order = {
@@ -197,6 +199,8 @@ export async function POST(req: Request) {
       customer_roll_number: customer.roll_number,
       session_id: session.id,
       token_date: tokenDate,
+      order_day_of_week: dayOfWeek,
+      rush_slot: rushSlot,
       token_number: tokenNumber,
       token_display: tokenDisplay,
       pickup_code: generateUniquePickupCode(store),

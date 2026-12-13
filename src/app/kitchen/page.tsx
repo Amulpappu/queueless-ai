@@ -276,6 +276,12 @@ function KitchenInner() {
         </div>
 
         <div className="flex items-center gap-2">
+          <Link
+            href="/prep-forecast"
+            className="flex h-9 items-center rounded-[8px] border border-[#F28C28] px-3 text-xs font-bold text-[#F28C28] hover:bg-[#F28C28] hover:text-[#1F2A44]"
+          >
+            Prep Forecast
+          </Link>
           <span className="inline-flex items-center gap-1.5 rounded-[8px] border border-[#EADFCF]/25 px-3 py-1.5 text-xs font-bold text-[#FBF7F0]">
             {isOnline ? (
               <Wifi className="h-3.5 w-3.5 text-[#F28C28]" />

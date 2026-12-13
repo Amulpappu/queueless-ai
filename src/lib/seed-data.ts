@@ -2,9 +2,11 @@ import type {
   BellSlot,
   CafeConfig,
   CalendarHoliday,
+  DayOfWeekName,
   ExpectedRushWindow,
   MenuItem,
   Order,
+  RushSlotKey,
   StaffProfileInternal,
 } from "@/types";
 
@@ -456,17 +458,100 @@ function seededRand(seed: number): () => number {
   };
 }
 
+const DAY_NAMES_SEED: DayOfWeekName[] = [
+  "Sunday",
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+];
+
+// Realistic day-of-week demand multipliers (Mon–Sat) so the weekly chart shows real patterns
+const DAY_VOLUME_FACTOR: Record<DayOfWeekName, number> = {
+  Sunday: 0,
+  Monday: 1.05,
+  Tuesday: 1.0,
+  Wednesday: 1.15,
+  Thursday: 0.95,
+  Friday: 1.25,
+  Saturday: 0.72,
+};
+
 export function generateTwoWeeksSimulatedOrders(baseDate = new Date()): Order[] {
-  const rand = seededRand(20261211);
+  return generateFourWeeksSimulatedOrders(baseDate);
+}
+
+export function generateFourWeeksSimulatedOrders(baseDate = new Date()): Order[] {
+  const rand = seededRand(20261213);
   const holidaySet = new Set(DEFAULT_COLLEGE_CALENDAR.map((h) => h.date));
   const orders: Order[] = [];
 
-  const slotTemplates = [
-    { hour: 8, min: 40, count: 6, pool: ["menu-masala-tea", "menu-filter-coffee", "menu-idli-sambar", "menu-medu-vada"] },
-    { hour: 10, min: 32, count: 14, pool: ["menu-masala-tea", "menu-veg-puff", "menu-samosa", "menu-filter-coffee", "menu-egg-puff"] },
-    { hour: 11, min: 45, count: 18, pool: ["menu-chicken-biryani", "menu-veg-fried-rice", "menu-curd-rice", "menu-masala-dosa", "menu-lime-soda"] },
-    { hour: 14, min: 48, count: 11, pool: ["menu-masala-tea", "menu-samosa", "menu-veg-puff", "menu-cold-boost", "menu-veg-sandwich"] },
-    { hour: 16, min: 45, count: 7, pool: ["menu-masala-tea", "menu-samosa", "menu-veg-sandwich", "menu-egg-puff", "menu-cold-boost"] },
+  const slotTemplates: Array<{
+    rushSlot: RushSlotKey;
+    hour: number;
+    min: number;
+    count: number;
+    pool: string[];
+  }> = [
+    {
+      rushSlot: "break_1030",
+      hour: 10,
+      min: 30,
+      count: 14,
+      pool: [
+        "menu-masala-tea",
+        "menu-masala-tea",
+        "menu-veg-puff",
+        "menu-samosa",
+        "menu-filter-coffee",
+        "menu-egg-puff",
+        "menu-idli-sambar",
+      ],
+    },
+    {
+      rushSlot: "lunch_1130",
+      hour: 11,
+      min: 35,
+      count: 18,
+      pool: [
+        "menu-chicken-biryani",
+        "menu-veg-fried-rice",
+        "menu-curd-rice",
+        "menu-masala-dosa",
+        "menu-lime-soda",
+        "menu-idli-sambar",
+      ],
+    },
+    {
+      rushSlot: "break_1445",
+      hour: 14,
+      min: 45,
+      count: 11,
+      pool: [
+        "menu-masala-tea",
+        "menu-samosa",
+        "menu-veg-puff",
+        "menu-cold-boost",
+        "menu-veg-sandwich",
+        "menu-medu-vada",
+      ],
+    },
+    {
+      rushSlot: "after_college_1630",
+      hour: 16,
+      min: 35,
+      count: 8,
+      pool: [
+        "menu-masala-tea",
+        "menu-samosa",
+        "menu-veg-sandwich",
+        "menu-egg-puff",
+        "menu-cold-boost",
+        "menu-filter-coffee",
+      ],
+    },
   ];
 
   const menuById = new Map(INITIAL_MENU_ITEMS.map((m) => [m.id, m]));
@@ -478,42 +563,54 @@ export function generateTwoWeeksSimulatedOrders(baseDate = new Date()): Order[] 
     { id: null, name: "Vigneshwaran", roll: "RTC2026MECH014" },
   ];
 
-  // Generate past 14 days
-  for (let dayOffset = 14; dayOffset >= 1; dayOffset--) {
+  // Generate past 28 days (4 full weeks) for accurate day-of-week x slot prep forecasting
+  for (let dayOffset = 28; dayOffset >= 1; dayOffset--) {
     const d = new Date(baseDate.getTime() - dayOffset * 86400000);
     const yyyy = d.getFullYear();
     const mm = String(d.getMonth() + 1).padStart(2, "0");
     const dd = String(d.getDate()).padStart(2, "0");
     const dateStr = `${yyyy}-${mm}-${dd}`;
+    const dayOfWeek = DAY_NAMES_SEED[d.getDay()] || "Monday";
     if (d.getDay() === 0 || holidaySet.has(dateStr)) continue;
 
+    const dayFactor = DAY_VOLUME_FACTOR[dayOfWeek] || 1;
     let tokenSeq = 0;
 
     for (const slot of slotTemplates) {
-      const nOrders = Math.max(3, Math.round(slot.count * (0.75 + rand() * 0.5)));
+      // Saturdays have fewer after-college orders
+      const slotFactor =
+        dayOfWeek === "Saturday" && slot.rushSlot === "after_college_1630" ? 0.45 : 1;
+      const nOrders = Math.max(
+        3,
+        Math.round(slot.count * dayFactor * slotFactor * (0.8 + rand() * 0.4))
+      );
       for (let i = 0; i < nOrders; i++) {
         tokenSeq += 1;
         const minuteJitter = Math.floor(rand() * 20);
-        const created = new Date(`${dateStr}T${String(slot.hour).padStart(2, "0")}:${String(Math.min(59, slot.min + minuteJitter)).padStart(2, "0")}:00+05:30`);
+        const created = new Date(
+          `${dateStr}T${String(slot.hour).padStart(2, "0")}:${String(
+            Math.min(59, slot.min + minuteJitter)
+          ).padStart(2, "0")}:00+05:30`
+        );
 
-        // Give Karthik (demo student) a clear "usual" pattern: Masala Tea + Veg Puff
-        const isKarthik = rand() < 0.22;
+        const isKarthik = rand() < 0.16;
         const customer = isKarthik
           ? sampleNames[0]
           : sampleNames[1 + Math.floor(rand() * (sampleNames.length - 1))];
 
-        const chosenIds: string[] = isKarthik && slot.hour === 10
-          ? ["menu-masala-tea", "menu-veg-puff"]
-          : [
-              slot.pool[Math.floor(rand() * slot.pool.length)],
-              ...(rand() < 0.45 ? [slot.pool[Math.floor(rand() * slot.pool.length)]] : []),
-            ];
+        const chosenIds: string[] =
+          isKarthik && slot.rushSlot === "break_1030"
+            ? ["menu-masala-tea", "menu-veg-puff"]
+            : [
+                slot.pool[Math.floor(rand() * slot.pool.length)],
+                ...(rand() < 0.45 ? [slot.pool[Math.floor(rand() * slot.pool.length)]] : []),
+              ];
 
         const uniqueIds = Array.from(new Set(chosenIds));
         const orderId = `sim-${dateStr}-${tokenSeq}`;
         const items = uniqueIds.map((mid, idx) => {
           const m = menuById.get(mid) || INITIAL_MENU_ITEMS[0];
-          const qty = rand() < 0.2 ? 2 : 1;
+          const qty = rand() < 0.25 ? 2 : 1;
           return {
             id: `${orderId}-i${idx}`,
             order_id: orderId,
@@ -529,11 +626,13 @@ export function generateTwoWeeksSimulatedOrders(baseDate = new Date()): Order[] 
         });
 
         const total = items.reduce((acc, it) => acc + it.locked_unit_price * it.quantity, 0);
-        const estWait = Math.max(2, Math.round(items.reduce((a, b) => a + b.prep_time_min * b.quantity, 0) * 0.9));
+        const estWait = Math.max(
+          2,
+          Math.round(items.reduce((a, b) => a + b.prep_time_min * b.quantity, 0) * 0.9)
+        );
         const actualPrep = Math.max(1, Math.round(estWait * (0.8 + rand() * 0.5)));
         const isCash = rand() < 0.35;
-        // ~4.5% uncollected rate in rush slots
-        const isUncollected = rand() < (slot.hour === 11 ? 0.065 : 0.03);
+        const isUncollected = rand() < (slot.rushSlot === "lunch_1130" ? 0.065 : 0.03);
 
         orders.push({
           id: orderId,
@@ -543,6 +642,8 @@ export function generateTwoWeeksSimulatedOrders(baseDate = new Date()): Order[] 
           customer_roll_number: customer.roll,
           session_id: null,
           token_date: dateStr,
+          order_day_of_week: dayOfWeek,
+          rush_slot: slot.rushSlot,
           token_number: tokenSeq,
           token_display: formatTokenDisplay(dateStr, tokenSeq),
           pickup_code: String(1000 + Math.floor(rand() * 9000)),
@@ -562,7 +663,9 @@ export function generateTwoWeeksSimulatedOrders(baseDate = new Date()): Order[] 
           paid_at: created.toISOString(),
           preparing_at: new Date(created.getTime() + 60000).toISOString(),
           ready_at: new Date(created.getTime() + actualPrep * 60000).toISOString(),
-          delivered_at: isUncollected ? null : new Date(created.getTime() + (actualPrep + 3) * 60000).toISOString(),
+          delivered_at: isUncollected
+            ? null
+            : new Date(created.getTime() + (actualPrep + 3) * 60000).toISOString(),
           reminder_5m_sent: isUncollected,
           stock_reserved_until: null,
           is_simulated: true,
