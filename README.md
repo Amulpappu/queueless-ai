@@ -1,8 +1,6 @@
-# QueueLess AI — Rathinam Technical Campus Café
+<p align="center"><img src=".github/readme/banner.webp" width="100%" alt="QueueLess AI: Skip the queue at the campus café"></p>
 
 A mobile-first, bilingual (**Tamil + English**) campus café ordering, kitchen queue, and AI demand forecasting system built with **Next.js (App Router) + TypeScript + Tailwind CSS + Supabase (Postgres, Auth, Realtime, RLS) + Razorpay (Test Mode) + Open-Meteo Weather**.
-
----
 
 ## Key Features
 
@@ -35,9 +33,8 @@ A mobile-first, bilingual (**Tamil + English**) campus café ordering, kitchen q
 Orders -> Sales history -> AI average per item/slot/day -> Prep suggestion -> Kitchen prepares -> Actual sales -> Feedback
 ```
 
----
-
-## Run Locally
+<details>
+<summary><b>Run Locally</b></summary>
 
 ### 1. Install dependencies
 ```bash
@@ -71,7 +68,7 @@ npm run dev
 ```
 Open [http://localhost:3000](http://localhost:3000).
 
----
+</details>
 
 ## Demo Logins per Role
 
@@ -90,8 +87,6 @@ Open [http://localhost:3000](http://localhost:3000).
 | **TV Token Board** | `/board` | Any Staff/Owner PIN |
 
 > **After-Hours Demo Tip**: Café hours are `08:30–18:00` IST (Mon–Sat, excluding holidays in `data/college_calendar.csv`). When closed, the Rush Meter displays `Closed · opens 08:30`. If you are demoing after 6:00 PM IST or on a holiday, sign in to `/owner` → **Café Hours & GPS** → enable **Force Café OPEN**.
-
----
 
 ## How to Demo the "Try to Cheat" Cases
 
@@ -120,3 +115,12 @@ Open [http://localhost:3000](http://localhost:3000).
 8. **Café Device Offline (> 2 min missing heartbeat)**
    - In `/owner` → **Sales & Uncollected**, click **Simulate Offline** on the Café Device card.
    - **Result**: Banner `"Online ordering paused – please use the counter"` appears across the customer app and TV board, and QR unlocks return `503`.
+
+---
+
+<p align="center">
+  <a href="https://github.com/Amulpappu"><img src=".github/readme/more.webp" width="290" alt="More projects by Lohith"></a>
+  <a href="https://lohith-portfolio-ten.vercel.app"><img src=".github/readme/portfolio.webp" width="290" alt="See my portfolio"></a>
+</p>
+
+<p align="center">Built by <b>Lohith K</b>, B.E. CSE (Cyber Security) student at Rathinam Technical Campus. <a href="https://www.linkedin.com/in/lohith-k-b1331a3a8">LinkedIn</a></p>
