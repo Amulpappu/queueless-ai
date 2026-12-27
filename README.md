@@ -4,7 +4,13 @@
 
 A mobile-first, bilingual (**Tamil + English**) campus café ordering, kitchen queue, and AI demand forecasting system built with **Next.js (App Router) + TypeScript + Tailwind CSS + Supabase (Postgres, Auth, Realtime, RLS) + Razorpay (Test Mode) + Open-Meteo Weather**.
 
-## Key Features
+<p align="center"><picture><source media="(max-width: 600px)" srcset=".github/readme/short-phone.webp"><img src=".github/readme/short.webp" width="100%" alt="Students lose their break standing in the café queue. Order from the phone after scanning the café&#x27;s changing QR code. The kitchen sees only paid orders, oldest first. Forecasts what to cook before the next rush."></picture></p>
+
+<h3><picture><source media="(max-width: 600px)" srcset=".github/readme/title-1-phone.webp"><img src=".github/readme/title-1.webp" width="100%" alt="A look inside"></picture></h3>
+
+<p align="center"><img src=".github/readme/look.webp" width="100%" alt="QueueLess AI kitchen forecast and owner dashboard, with demo data"></p>
+
+<h3><picture><source media="(max-width: 600px)" srcset=".github/readme/title-2-phone.webp"><img src=".github/readme/title-2.webp" width="100%" alt="Key Features"></picture></h3>
 
 - **Role-Based Access + Supabase RLS**: `customer`, `counter`, `cook`, `service`, `owner`.
   - Customers sign in with Roll Number (validated format like `RTC2026BCY077`) + Email OTP sent to any email address (one account per roll number).
@@ -34,6 +40,54 @@ A mobile-first, bilingual (**Tamil + English**) campus café ordering, kitchen q
 ```text
 Orders -> Sales history -> AI average per item/slot/day -> Prep suggestion -> Kitchen prepares -> Actual sales -> Feedback
 ```
+
+<h3><picture><source media="(max-width: 600px)" srcset=".github/readme/title-3-phone.webp"><img src=".github/readme/title-3.webp" width="100%" alt="Demo Logins per Role"></picture></h3>
+
+> **Security Note**: Demo PINs are shown on the demo login screen **only in Demo Mode** (when Supabase keys are not set). In production (with real Supabase keys), `npm run seed` generates random 4-digit PINs printed once to the terminal and forces every staff member to set a new personal PIN on first login.
+
+| Role | Route | Access |
+| --- | --- | --- |
+| **Customer (Student)** | `/` | Click **Sign In** → Instant Demo Sign-In (`Karthik`, `RTC2026BCY077`) or test Roll No + Email OTP |
+| **Staff Hub (All Consoles)** | `/staff` | Direct landing page linking QR Display, Kitchen, Prep Forecast, Counter, Service, Board, and Owner |
+| **Counter (Cash POS)** | `/counter` | Counter staff PIN (demo PIN shown on login screen in Demo Mode only) |
+| **Cook (Kitchen)** | `/kitchen` | Cook staff PIN (demo PIN shown on login screen in Demo Mode only) |
+| **Kitchen Prep Forecast** | `/prep-forecast` | Any Staff/Owner PIN (4-week item/slot/day prep plan & weekly chart) |
+| **Service Desk** | `/service` | Service staff PIN (demo PIN shown on login screen in Demo Mode only) |
+| **Owner + AI Insights** | `/owner` | Owner PIN (demo PIN shown on login screen in Demo Mode only) |
+| **Rotating QR Screen** | `/qr-display` | Any Staff/Owner PIN |
+| **TV Token Board** | `/board` | Any Staff/Owner PIN |
+
+> **After-Hours Demo Tip**: Café hours are `08:30–18:00` IST (Mon–Sat, excluding holidays in `data/college_calendar.csv`). When closed, the Rush Meter displays `Closed · opens 08:30`. If you are demoing after 6:00 PM IST or on a holiday, sign in to `/owner` → **Café Hours & GPS** → enable **Force Café OPEN**.
+
+<h3><picture><source media="(max-width: 600px)" srcset=".github/readme/title-4-phone.webp"><img src=".github/readme/title-4.webp" width="100%" alt="How to Demo the &quot;Try to Cheat&quot; Cases"></picture></h3>
+
+1. **Old QR Photo (> 120s expired)**
+   - On `/`, sign in as a student and tap **Scan Café QR to Order**.
+   - Click **Test Old QR Photo** (or paste a code from > 2 minutes ago).
+   - **Result**: Server rejects it (`QR code expired or invalid (rotates every 60s)`).
+2. **Ordering Outside the Café (> 60m geofence)**
+   - Open **Scan Café QR to Order**, toggle **Simulate Outside Café (GPS: 550m Away)**, and enter the live 6-digit code from `/qr-display` or `/counter`.
+   - **Result**: Server rejects with distance error (`550m away from café, limit 60m`).
+3. **Opening `/qr-display` from Class (Unauthenticated)**
+   - Sign out and navigate directly to `/qr-display`.
+   - **Result**: Blocked by `StaffLoginGate` (401 on `/api/qr/current` without a valid staff/owner PIN session).
+4. **Fake Payment Screenshot / Tampered Signature**
+   - Unlock Order Mode with the live 6-digit code from `/qr-display` (or `/counter`), add items, tap **Pay via UPI (Razorpay Test)**, then click **Fake Screenshot**.
+   - **Result**: Server rejects the tampered HMAC signature (`Payment signature verification failed`). The unpaid order **never** appears on `/kitchen`.
+5. **Double Tap During Payment (Idempotency)**
+   - Tap **Pay via UPI** twice rapidly on the same cart.
+   - **Result**: The pre-generated `idempotencyKey` returns the exact same order ID and Razorpay order ID—never creating two orders or charging twice.
+6. **Delayed Bank Confirmation**
+   - In the Razorpay Test modal, click **Delayed Bank**.
+   - **Result**: Status becomes **`PAYMENT PENDING`** (never `Failed`), visible in the Owner dashboard for auto-resolve or refund.
+7. **Reusing a Pickup Code**
+   - Complete a paid order, mark it **READY** in `/kitchen`, deliver it using its 4-digit pickup code in `/service` or `/counter`, and try entering the same 4-digit code again.
+   - **Result**: Rejected (`No active order matches that pickup code / already delivered`).
+8. **Café Device Offline (> 2 min missing heartbeat)**
+   - In `/owner` → **Sales & Uncollected**, click **Simulate Offline** on the Café Device card.
+   - **Result**: Banner `"Online ordering paused – please use the counter"` appears across the customer app and TV board, and QR unlocks return `503`.
+
+<h3><picture><source media="(max-width: 600px)" srcset=".github/readme/title-5-phone.webp"><img src=".github/readme/title-5.webp" width="100%" alt="For developers"></picture></h3>
 
 <details>
 <summary><b>Run Locally</b></summary>
@@ -71,52 +125,6 @@ npm run dev
 Open [http://localhost:3000](http://localhost:3000).
 
 </details>
-
-## Demo Logins per Role
-
-> **Security Note**: Demo PINs are shown on the demo login screen **only in Demo Mode** (when Supabase keys are not set). In production (with real Supabase keys), `npm run seed` generates random 4-digit PINs printed once to the terminal and forces every staff member to set a new personal PIN on first login.
-
-| Role | Route | Access |
-| --- | --- | --- |
-| **Customer (Student)** | `/` | Click **Sign In** → Instant Demo Sign-In (`Karthik`, `RTC2026BCY077`) or test Roll No + Email OTP |
-| **Staff Hub (All Consoles)** | `/staff` | Direct landing page linking QR Display, Kitchen, Prep Forecast, Counter, Service, Board, and Owner |
-| **Counter (Cash POS)** | `/counter` | Counter staff PIN (demo PIN shown on login screen in Demo Mode only) |
-| **Cook (Kitchen)** | `/kitchen` | Cook staff PIN (demo PIN shown on login screen in Demo Mode only) |
-| **Kitchen Prep Forecast** | `/prep-forecast` | Any Staff/Owner PIN (4-week item/slot/day prep plan & weekly chart) |
-| **Service Desk** | `/service` | Service staff PIN (demo PIN shown on login screen in Demo Mode only) |
-| **Owner + AI Insights** | `/owner` | Owner PIN (demo PIN shown on login screen in Demo Mode only) |
-| **Rotating QR Screen** | `/qr-display` | Any Staff/Owner PIN |
-| **TV Token Board** | `/board` | Any Staff/Owner PIN |
-
-> **After-Hours Demo Tip**: Café hours are `08:30–18:00` IST (Mon–Sat, excluding holidays in `data/college_calendar.csv`). When closed, the Rush Meter displays `Closed · opens 08:30`. If you are demoing after 6:00 PM IST or on a holiday, sign in to `/owner` → **Café Hours & GPS** → enable **Force Café OPEN**.
-
-## How to Demo the "Try to Cheat" Cases
-
-1. **Old QR Photo (> 120s expired)**
-   - On `/`, sign in as a student and tap **Scan Café QR to Order**.
-   - Click **Test Old QR Photo** (or paste a code from > 2 minutes ago).
-   - **Result**: Server rejects it (`QR code expired or invalid (rotates every 60s)`).
-2. **Ordering Outside the Café (> 60m geofence)**
-   - Open **Scan Café QR to Order**, toggle **Simulate Outside Café (GPS: 550m Away)**, and enter the live 6-digit code from `/qr-display` or `/counter`.
-   - **Result**: Server rejects with distance error (`550m away from café, limit 60m`).
-3. **Opening `/qr-display` from Class (Unauthenticated)**
-   - Sign out and navigate directly to `/qr-display`.
-   - **Result**: Blocked by `StaffLoginGate` (401 on `/api/qr/current` without a valid staff/owner PIN session).
-4. **Fake Payment Screenshot / Tampered Signature**
-   - Unlock Order Mode with the live 6-digit code from `/qr-display` (or `/counter`), add items, tap **Pay via UPI (Razorpay Test)**, then click **Fake Screenshot**.
-   - **Result**: Server rejects the tampered HMAC signature (`Payment signature verification failed`). The unpaid order **never** appears on `/kitchen`.
-5. **Double Tap During Payment (Idempotency)**
-   - Tap **Pay via UPI** twice rapidly on the same cart.
-   - **Result**: The pre-generated `idempotencyKey` returns the exact same order ID and Razorpay order ID—never creating two orders or charging twice.
-6. **Delayed Bank Confirmation**
-   - In the Razorpay Test modal, click **Delayed Bank**.
-   - **Result**: Status becomes **`PAYMENT PENDING`** (never `Failed`), visible in the Owner dashboard for auto-resolve or refund.
-7. **Reusing a Pickup Code**
-   - Complete a paid order, mark it **READY** in `/kitchen`, deliver it using its 4-digit pickup code in `/service` or `/counter`, and try entering the same 4-digit code again.
-   - **Result**: Rejected (`No active order matches that pickup code / already delivered`).
-8. **Café Device Offline (> 2 min missing heartbeat)**
-   - In `/owner` → **Sales & Uncollected**, click **Simulate Offline** on the Café Device card.
-   - **Result**: Banner `"Online ordering paused – please use the counter"` appears across the customer app and TV board, and QR unlocks return `503`.
 
 ---
 
