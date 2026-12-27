@@ -1,5 +1,7 @@
 <p align="center"><img src=".github/readme/banner.webp" width="100%" alt="QueueLess AI: Skip the queue at the campus café"></p>
 
+<p align="center"><a href="https://queueless-ai-wine.vercel.app"><img src=".github/readme/live.webp" width="290" alt="Open the live site"></a></p>
+
 A mobile-first, bilingual (**Tamil + English**) campus café ordering, kitchen queue, and AI demand forecasting system built with **Next.js (App Router) + TypeScript + Tailwind CSS + Supabase (Postgres, Auth, Realtime, RLS) + Razorpay (Test Mode) + Open-Meteo Weather**.
 
 ## Key Features
